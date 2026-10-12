@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-playfair);
+}
+
+/**
+ * A gallery sells quiet: warm paper, one ink colour, one metal accent. The
+ * storefront is intentionally light, so the palette is tokens rather than
+ * per-component hex values, and prefers-color-scheme must not invert it.
+ */
+@theme {
+  --color-paper: #fbfaf8;
+  --color-parchment: #f4f1ea;
+  --color-linen: #ebe6db;
+  --color-ink: #171614;
+  --color-graphite: #4b4740;
+  --color-stone: #8a8478;
+  --color-mist: #b7b1a4;
+  --color-line: #e4dfd4;
+  --color-line-strong: #d2cabb;
+  --color-brass: #a3814c;
+  --color-brass-light: #c9a971;
+  --color-brass-dark: #7c6135;
+  --color-noir: #121110;
+  --color-forest: #23302a;
+  --color-wine: #7a2e2e;
+
+  --shadow-frame: 0 1px 2px rgba(23, 22, 20, 0.04), 0 14px 34px -16px rgba(23, 22, 20, 0.18);
+  --shadow-lift: 0 2px 4px rgba(23, 22, 20, 0.05), 0 28px 56px -26px rgba(23, 22, 20, 0.26);
+
+  --animate-rise: rise 0.7s cubic-bezier(0.21, 0.47, 0.32, 0.98) both;
+  --animate-fade: fade 0.9s ease both;
+  --animate-ken-burns: ken-burns 9s ease-out both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ken-burns {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+:root {
+  --background: #fbfaf8;
+  --foreground: #171614;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: #171614;
+  color: #fbfaf8;
+}
+
+:focus-visible {
+  outline: 1px solid #a3814c;
+  outline-offset: 3px;
+}
+
+/* Horizontal rails: the arrows are the affordance, so the bar itself stays bare. */
+.hide-scrollbar,
+.scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar,
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/** Small uppercase label above a heading. */
+@utility eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+/** Underline that draws in from the left on hover instead of snapping on. */
+@utility rule-link {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 2px;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 1px;
+  transition: background-size 0.35s cubic-bezier(0.21, 0.47, 0.32, 0.98);
+  &:hover {
+    background-size: 0% 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
