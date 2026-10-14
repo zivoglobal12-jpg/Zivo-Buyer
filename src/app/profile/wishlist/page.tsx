@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ProductCard } from '@/components/ProductCard';
+import { WishlistGrid } from '@/components/account/WishlistGrid';
 import { getWishlist } from '@/lib/commerce';
 import { requireBuyer } from '@/lib/session';
 import { NOTICE, PAGE_CAPTION, PAGE_HEADER, PAGE_TITLE, PRIMARY } from '@/lib/ui';
@@ -32,11 +32,7 @@ export default async function WishlistPage() {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-3">
-          {artworks.map((artwork) => (
-            <ProductCard key={artwork._id} artwork={artwork} />
-          ))}
-        </div>
+        <WishlistGrid initialArtworks={artworks} />
       )}
     </div>
   );

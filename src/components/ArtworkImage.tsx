@@ -11,6 +11,8 @@ interface ArtworkImageProps {
   className?: string;
   priority?: boolean;
   onClick?: () => void;
+  /** Reports the photo's intrinsic size, for frames that follow the artwork's shape. */
+  onNaturalSize?: (width: number, height: number) => void;
 }
 
 /**
@@ -19,7 +21,7 @@ interface ArtworkImageProps {
  * A URL that is well-formed but no longer resolves (legacy test data, a deleted
  * CDN object) falls back to the same frame instead of a broken image.
  */
-export function ArtworkImage({ src, alt, sizes, className, priority, onClick }: ArtworkImageProps) {
+export function ArtworkImage({ src, alt, sizes, className, priority, onClick, onNaturalSize }: ArtworkImageProps) {
   const [failed, setFailed] = useState(false);
 
   if (!isUsableImage(src) || failed) {
@@ -40,6 +42,10 @@ export function ArtworkImage({ src, alt, sizes, className, priority, onClick }: 
       className={className}
       onClick={onClick}
       onError={() => setFailed(true)}
+      onLoad={(event) => {
+        const { naturalWidth, naturalHeight } = event.currentTarget;
+        if (onNaturalSize && naturalWidth && naturalHeight) onNaturalSize(naturalWidth, naturalHeight);
+      }}
     />
   );
 }

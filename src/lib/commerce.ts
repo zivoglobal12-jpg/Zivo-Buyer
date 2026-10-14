@@ -7,8 +7,8 @@ import type { Artwork, ArtworkOffer, CartState, Order, OrderStatus } from './typ
  * basket.
  */
 
-export async function getCartState(): Promise<CartState> {
-  return apiData<CartState>('/buyer/cart', { auth: 'required' });
+export async function getCartState(coupon?: string): Promise<CartState> {
+  return apiData<CartState>('/buyer/cart', { auth: 'required', query: { coupon: coupon || undefined } });
 }
 
 export async function listOrders(

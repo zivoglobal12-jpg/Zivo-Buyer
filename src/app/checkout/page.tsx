@@ -11,7 +11,7 @@ import type { Amounts, BuyerProfile } from '@/lib/types';
 export const metadata = { title: 'Checkout' };
 
 interface CheckoutPageProps {
-  searchParams: Promise<{ offer?: string }>;
+  searchParams: Promise<{ offer?: string; coupon?: string }>;
 }
 
 function round(value: number): number {
@@ -19,7 +19,7 @@ function round(value: number): number {
 }
 
 export default async function CheckoutPage({ searchParams }: CheckoutPageProps) {
-  const { offer: offerId } = await searchParams;
+  const { offer: offerId, coupon } = await searchParams;
   const buyer = await requireBuyer(offerId ? `/checkout?offer=${encodeURIComponent(offerId)}` : '/checkout');
 
   // Two ways in: the cart, or an accepted offer that priced a single piece below
@@ -63,8 +63,11 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
     return <CheckoutShell buyer={buyer} lines={[line]} amounts={amounts} offerId={offer.id} />;
   }
 
-  const cart = await getCartState();
+  const cart = await getCartState(coupon);
   if (!cart.checkoutReady) redirect('/cart');
+  // A code that stopped qualifying (a piece left the cart) goes back to the cart,
+  // where the reason is shown next to the coupon field.
+  if (coupon && !cart.coupon) redirect(`/cart?coupon=${encodeURIComponent(coupon)}`);
 
   const lines: CheckoutLine[] = cart.items
     .filter((item) => item.available)
@@ -75,7 +78,7 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
       priceUsd: item.priceUsd,
     }));
 
-  return <CheckoutShell buyer={buyer} lines={lines} amounts={cart.amounts} />;
+  return <CheckoutShell buyer={buyer} lines={lines} amounts={cart.amounts} couponCode={cart.coupon?.code} />;
 }
 
 function CheckoutShell({
@@ -83,11 +86,13 @@ function CheckoutShell({
   lines,
   amounts,
   offerId,
+  couponCode,
 }: {
   buyer: BuyerProfile;
   lines: CheckoutLine[];
   amounts: Amounts;
   offerId?: string;
+  couponCode?: string;
 }) {
   return (
     <div className="flex min-h-screen flex-col bg-paper font-sans text-ink">
@@ -112,7 +117,7 @@ function CheckoutShell({
           </p>
         </header>
 
-        <CheckoutForm buyer={buyer} lines={lines} amounts={amounts} offerId={offerId} />
+        <CheckoutForm buyer={buyer} lines={lines} amounts={amounts} offerId={offerId} couponCode={couponCode} />
       </main>
 
       <Footer />

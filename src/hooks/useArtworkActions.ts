@@ -52,11 +52,17 @@ export function useArtworkActions() {
           method: 'POST',
           body: { artworkId },
         });
-        return payload.message || 'Added to cart';
+        // The confirmation doubles as the way into the cart, so the buyer does not
+        // have to hunt for the bag icon after adding.
+        toast.success(payload.message || 'Added to cart', {
+          action: { label: 'View cart', onClick: () => router.push('/cart') },
+        });
       });
     },
-    [buyer, run, signInFirst]
+    [buyer, run, signInFirst, router]
   );
+
+  const openCart = useCallback(() => router.push('/cart'), [router]);
 
   const removeLineFromCart = useCallback(
     (artworkId: string) => {
@@ -68,14 +74,6 @@ export function useArtworkActions() {
     },
     [buyer, run, signInFirst]
   );
-
-  const clearCart = useCallback(() => {
-    if (!buyer) return signInFirst();
-    return run('cart', async () => {
-      await clientEnvelope('/api/buyer/cart', { method: 'DELETE' });
-      return 'Cart emptied';
-    });
-  }, [buyer, run, signInFirst]);
 
   const saveArtwork = useCallback(
     (artworkId: string, isSaved: boolean) => {
@@ -115,8 +113,8 @@ export function useArtworkActions() {
     isSignedIn: Boolean(buyer),
     pendingId,
     addToCart,
+    openCart,
     removeLineFromCart,
-    clearCart,
     saveArtwork,
     share,
     signInFirst,

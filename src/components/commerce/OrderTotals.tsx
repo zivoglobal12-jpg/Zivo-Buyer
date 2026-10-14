@@ -7,11 +7,11 @@ import type { Amounts } from '@/lib/types';
  * what the product page promises, and a tax line is only shown when the backend
  * actually computed one — an invented zero-rate figure would mislead.
  */
-export function OrderTotals({ amounts }: { amounts: Amounts }) {
+export function OrderTotals({ amounts, couponCode }: { amounts: Amounts; couponCode?: string }) {
   const rows = [
     { label: 'Subtotal', value: formatPrice(amounts.subtotalUsd) },
     ...(amounts.discountUsd
-      ? [{ label: 'Negotiated discount', value: `−${formatPrice(amounts.discountUsd)}` }]
+      ? [{ label: couponCode ? `Coupon (${couponCode})` : 'Negotiated discount', value: `−${formatPrice(amounts.discountUsd)}` }]
       : []),
     {
       label: 'Insured shipping',

@@ -1,7 +1,8 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Heart, Plus, Check, Share2 } from 'lucide-react';
+import { Heart, Share2, ShoppingBag } from 'lucide-react';
 import { ArtworkImage } from './ArtworkImage';
 import { useArtworkActions } from '@/hooks/useArtworkActions';
 import { formatPrice } from '@/lib/format';
@@ -12,100 +13,139 @@ const STATUS_LABEL: Partial<Record<Artwork['status'], string>> = {
   reserved: 'On hold',
 };
 
-export function ProductCard({ artwork }: { artwork: Artwork }) {
-  const { addToCart, saveArtwork, share, pendingId } = useArtworkActions();
+/**
+ * Starting frame shapes before the photo loads. Picked from the id so a card
+ * keeps its shape between renders, and varied so a two-column masonry grid
+ * staggers (one tall, one short) the way a gallery wall does.
+ */
+const FALLBACK_RATIOS = [4 / 5, 1, 3 / 4, 5 / 4, 2 / 3];
+
+function fallbackRatio(id: string): number {
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+  return FALLBACK_RATIOS[hash % FALLBACK_RATIOS.length];
+}
+
+/** Keeps panoramas and very tall pieces from dominating a column. */
+function clampRatio(ratio: number): number {
+  return Math.min(Math.max(ratio, 0.6), 1.5);
+}
+
+const ICON_BUTTON =
+  'flex h-8 w-8 items-center justify-center text-ink transition-colors hover:text-brass-dark disabled:cursor-not-allowed disabled:opacity-40';
+
+interface ProductCardProps {
+  artwork: Artwork;
+  onToggleSave?: (artworkId: string, isSaved: boolean) => void;
+}
+
+export function ProductCard({ artwork, onToggleSave }: ProductCardProps) {
+  const { addToCart, openCart, saveArtwork, share, pendingId } = useArtworkActions();
+  const [ratio, setRatio] = useState(() => fallbackRatio(artwork._id));
+  const [isSaved, setIsSaved] = useState<boolean>(Boolean(artwork.isSaved));
   const busy = pendingId === artwork._id;
   const sold = artwork.status === 'sold';
   const onHold = artwork.status === 'reserved';
   const href = `/product/${artwork._id}`;
 
-  const detail = [artwork.medium, artwork.dimensions].filter(Boolean).join(' · ');
+  useEffect(() => {
+    setIsSaved(Boolean(artwork.isSaved));
+  }, [artwork.isSaved]);
+
+  const handleToggleSave = async () => {
+    const nextSaved = !isSaved;
+    setIsSaved(nextSaved);
+    try {
+      await saveArtwork(artwork._id, isSaved);
+      onToggleSave?.(artwork._id, nextSaved);
+    } catch {
+      setIsSaved(!nextSaved);
+    }
+  };
 
   return (
     <article className="group flex flex-col">
-      <div className="relative aspect-[4/5] w-full overflow-hidden border border-line bg-parchment transition-colors duration-500 group-hover:border-ink">
+      <div
+        className="relative w-full overflow-hidden bg-parchment"
+        style={{ aspectRatio: ratio }}
+      >
         <Link href={href} aria-label={artwork.title} className="absolute inset-0">
           <ArtworkImage
             src={artwork.imageUrl}
             alt={artwork.title}
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.04]"
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.03]"
+            onNaturalSize={(width, height) => setRatio(clampRatio(width / height))}
           />
         </Link>
 
         {STATUS_LABEL[artwork.status] && (
-          <span className="eyebrow absolute left-0 top-0 bg-ink px-3 py-1.5 text-[10px] text-paper">
+          <span className="eyebrow absolute left-0 top-0 bg-ink px-2 py-1 text-[9px] text-paper sm:px-3 sm:py-1.5 sm:text-[10px]">
             {STATUS_LABEL[artwork.status]}
           </span>
         )}
+      </div>
 
-        <div className="absolute right-2 top-2 flex flex-col gap-2 opacity-100 transition-opacity duration-300 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">
-          <button
-            type="button"
-            onClick={() => saveArtwork(artwork._id, Boolean(artwork.isSaved))}
-            disabled={busy}
-            aria-pressed={Boolean(artwork.isSaved)}
-            aria-label={artwork.isSaved ? `Remove ${artwork.title} from saved` : `Save ${artwork.title}`}
-            className={`flex h-9 w-9 items-center justify-center border bg-paper/95 backdrop-blur transition-colors disabled:opacity-50 ${
-              artwork.isSaved
-                ? 'border-ink text-ink'
-                : 'border-line-strong text-stone hover:border-ink hover:text-ink'
+      <div className="mt-1.5 flex items-center gap-1 -ml-1.5">
+        <button
+          type="button"
+          onClick={handleToggleSave}
+          disabled={busy}
+          aria-pressed={isSaved}
+          aria-label={isSaved ? `Remove ${artwork.title} from favourites` : `Save ${artwork.title} to favourites`}
+          title={isSaved ? 'Remove from favourites' : 'Save to favourites'}
+          className={ICON_BUTTON}
+        >
+          <Heart
+            className={`h-[18px] w-[18px] transition-colors duration-200 ${
+              isSaved ? 'fill-red-600 text-red-600' : 'fill-none text-ink'
             }`}
-          >
-            <Heart className={`h-4 w-4 ${artwork.isSaved ? 'fill-ink' : ''}`} />
-          </button>
+            strokeWidth={1.5}
+          />
+        </button>
+        <button
+          type="button"
+          onClick={() => share(artwork.title, artwork._id)}
+          aria-label={`Share ${artwork.title}`}
+          className={ICON_BUTTON}
+        >
+          <Share2 className="h-[18px] w-[18px]" strokeWidth={1.5} />
+        </button>
+        {!sold && (
           <button
             type="button"
-            onClick={() => share(artwork.title, artwork._id)}
-            aria-label={`Share ${artwork.title}`}
-            className="flex h-9 w-9 items-center justify-center border border-line-strong bg-paper/95 text-stone backdrop-blur transition-colors hover:border-ink hover:text-ink"
+            // Once a piece is in the cart the bag becomes the way into the cart.
+            onClick={() => (artwork.isInCart ? openCart() : addToCart(artwork._id))}
+            disabled={busy || onHold}
+            aria-label={artwork.isInCart ? 'View cart' : `Add ${artwork.title} to cart`}
+            title={artwork.isInCart ? 'In cart — view cart' : 'Add to cart'}
+            className={`${ICON_BUTTON} relative`}
           >
-            <Share2 className="h-4 w-4" />
+            <ShoppingBag
+              className={`h-[18px] w-[18px] ${artwork.isInCart ? 'fill-brass text-brass-dark' : ''}`}
+              strokeWidth={1.5}
+            />
           </button>
-        </div>
-
-        {!sold && (
-          <div className="absolute inset-x-0 bottom-0 translate-y-0 p-2.5 opacity-100 transition-all duration-300 md:translate-y-3 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100">
-            <button
-              type="button"
-              onClick={() => addToCart(artwork._id)}
-              disabled={busy || onHold}
-              className="eyebrow flex w-full items-center justify-center gap-2 bg-ink px-4 py-3 text-[10px] text-paper transition-colors hover:bg-brass-dark disabled:cursor-not-allowed disabled:bg-mist disabled:text-paper"
-            >
-              {onHold ? (
-                'On hold'
-              ) : artwork.isInCart ? (
-                <>
-                  <Check className="h-3.5 w-3.5" />
-                  In cart
-                </>
-              ) : (
-                <>
-                  <Plus className="h-3.5 w-3.5" />
-                  {busy ? 'Adding…' : 'Add to cart'}
-                </>
-              )}
-            </button>
-          </div>
         )}
       </div>
 
-      <div className="mt-4 flex flex-col gap-1">
-        <h3 className="font-serif text-[17px] leading-snug text-ink">
+      <div className="flex flex-col gap-0.5">
+        <span className="text-[14px] font-semibold tracking-wide text-ink sm:text-[15px]">
+          {sold ? 'Price on request' : formatPrice(artwork.price)}
+        </span>
+        <h3 className="line-clamp-1 text-[13px] leading-snug text-ink sm:text-[14px]">
           <Link href={href} className="transition-colors hover:text-brass-dark">
-            {artwork.title}
+            &ldquo;{artwork.title}&rdquo;
           </Link>
         </h3>
         <Link
           href={`/discover?artist=${encodeURIComponent(artwork.artistName)}`}
-          className="text-[13px] text-graphite transition-colors hover:text-ink"
+          className="truncate font-serif text-[13px] italic text-graphite transition-colors hover:text-ink sm:text-[14px]"
         >
-          {artwork.artistName}
+          &rarr;{artwork.artistName}
         </Link>
-        {detail && <p className="mt-0.5 text-xs leading-relaxed text-stone">{detail}</p>}
-        <span className="mt-2 text-[13px] font-semibold tracking-wide text-ink">
-          {sold ? 'Price on request' : formatPrice(artwork.price)}
-        </span>
+        {artwork.medium && <p className="truncate text-[11px] text-stone sm:text-xs">{artwork.medium}</p>}
+        {artwork.dimensions && <p className="truncate text-[11px] text-stone sm:text-xs">{artwork.dimensions}</p>}
       </div>
     </article>
   );

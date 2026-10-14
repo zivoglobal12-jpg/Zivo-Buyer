@@ -6,6 +6,7 @@ import { ProductCard } from '@/components/ProductCard';
 import { Search } from 'lucide-react';
 import { getCatalogArtworks } from '@/lib/catalog';
 import { catalogHref, parseCatalogQuery, type SearchParamsRecord } from '@/lib/catalog-query';
+import { ARTWORK_MASONRY } from '@/lib/ui';
 
 export const metadata: Metadata = {
   title: 'Search',
@@ -84,7 +85,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                 </Link>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div className={ARTWORK_MASONRY}>
                 {items.map((artwork) => (
                   <ProductCard key={artwork._id} artwork={artwork} />
                 ))}

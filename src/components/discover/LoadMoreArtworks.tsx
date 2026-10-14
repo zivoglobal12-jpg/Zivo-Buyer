@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ProductCard } from '../ProductCard';
 import { toApiQuery, type CatalogQuery } from '@/lib/catalog-query';
 import type { Artwork, Pagination } from '@/lib/types';
+import { ARTWORK_MASONRY } from '@/lib/ui';
 
 interface LoadMoreArtworksProps {
   query: CatalogQuery;
@@ -49,7 +50,7 @@ export function LoadMoreArtworks({ query, pagination }: LoadMoreArtworksProps) {
   return (
     <>
       {items.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-12 pb-4">
+        <div className={`${ARTWORK_MASONRY} pb-4`}>
           {items.map((artwork, index) => (
             <ProductCard key={`${artwork._id}-${index}`} artwork={artwork} />
           ))}

@@ -95,7 +95,7 @@ export function AddressBlock({ title, address }: { title: string; address: Addre
     address.line1,
     address.line2,
     [address.city, address.state].filter(Boolean).join(', '),
-    [address.postalCode, address.country].filter(Boolean).join(' · '),
+    [address.postalCode, (!address.country || address.country === 'India') ? 'United States' : address.country].filter(Boolean).join(' · '),
     address.phone,
   ].filter((line) => Boolean(line && String(line).trim()));
 

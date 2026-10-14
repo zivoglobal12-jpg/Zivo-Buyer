@@ -146,7 +146,7 @@ export function AddressesManager({ initial }: { initial: Address[] }) {
                     </span>
                     <span className="text-graphite">{[address.line1, address.line2].filter(Boolean).join(', ')}</span>
                     <span className="text-graphite">
-                      {[address.city, address.state, address.postalCode, address.country].filter(Boolean).join(', ')}
+                      {[address.city, address.state, address.postalCode, (!address.country || address.country === 'India') ? 'United States' : address.country].filter(Boolean).join(', ')}
                     </span>
                   </div>
 

@@ -139,7 +139,7 @@ export default async function Home() {
               in the meantime.
             </p>
           ) : (
-            <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-8 sm:mt-10 columns-2 gap-x-3 sm:gap-x-6 lg:columns-4 [&>*]:mb-7 sm:[&>*]:mb-10 [&>*]:break-inside-avoid">
               {gridWorks.map((artwork) => (
                 <ProductCard key={artwork._id} artwork={artwork} />
               ))}
@@ -233,7 +233,7 @@ export default async function Home() {
               No artists have published work yet.
             </p>
           ) : (
-            <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-8 sm:mt-10 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4">
               {artists.slice(0, 4).map((artist) => (
                 <ArtistTile key={artist._id} artist={artist} />
               ))}

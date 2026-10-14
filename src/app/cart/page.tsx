@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { ArtworkImage } from '@/components/ArtworkImage';
-import { ClearCartButton, RemoveLineButton } from '@/components/cart/CartActions';
+import { CouponForm, RemoveLineButton } from '@/components/cart/CartActions';
 import { OrderTotals } from '@/components/commerce/OrderTotals';
 import { getCartState } from '@/lib/commerce';
 import { isApiError } from '@/lib/server-api';
@@ -16,13 +16,14 @@ export const metadata = { title: 'Your Selection' };
 const PRIMARY =
   'block w-full px-6 py-4 bg-ink text-center text-xs uppercase tracking-[0.18em] text-paper transition-colors hover:bg-brass-dark';
 
-export default async function CartPage() {
+export default async function CartPage({ searchParams }: { searchParams: Promise<{ coupon?: string }> }) {
+  const { coupon: couponParam } = await searchParams;
   const buyer = await getBuyerSafe();
 
   let cart: CartState | null = null;
   if (buyer) {
     try {
-      cart = await getCartState();
+      cart = await getCartState(couponParam);
     } catch (error) {
       // An expired cookie is a signed-out visitor, not a broken cart page.
       if (isApiError(error) && (error.status === 401 || error.status === 403)) {
@@ -44,12 +45,9 @@ export default async function CartPage() {
               {cart && cart.count > 0 ? `${cart.count} ${cart.count === 1 ? 'piece' : 'pieces'} set aside` : 'Nothing set aside yet'}
             </h1>
             {cart && cart.count > 0 && (
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-stone sm:pb-2">
-                <span>
-                  {cart.availableCount} of {cart.count} available
-                </span>
-                <ClearCartButton count={cart.count} />
-              </div>
+              <p className="text-xs text-stone sm:pb-2">
+                {cart.availableCount} of {cart.count} available
+              </p>
             )}
           </div>
         </header>
@@ -116,7 +114,11 @@ export default async function CartPage() {
                 <h2 className="eyebrow border-b border-line pb-4 text-[10px] text-stone">Order summary</h2>
 
                 <div className="mt-5">
-                  <OrderTotals amounts={cart.amounts} />
+                  <CouponForm applied={cart.coupon} error={cart.couponError} />
+                </div>
+
+                <div className="mt-5">
+                  <OrderTotals amounts={cart.amounts} couponCode={cart.coupon?.code} />
                 </div>
 
                 {cart.count > cart.availableCount && (
@@ -129,7 +131,10 @@ export default async function CartPage() {
 
                 <div className="mt-7">
                   {cart.checkoutReady ? (
-                    <Link href="/checkout" className={PRIMARY}>
+                    <Link
+                      href={cart.coupon ? `/checkout?coupon=${encodeURIComponent(cart.coupon.code)}` : '/checkout'}
+                      className={PRIMARY}
+                    >
                       Proceed to checkout
                     </Link>
                   ) : (

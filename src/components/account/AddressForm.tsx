@@ -26,7 +26,7 @@ const EMPTY: AddressDraft = {
   city: '',
   state: '',
   postalCode: '',
-  country: 'India',
+  country: 'United States',
   isDefaultShipping: false,
 };
 
@@ -40,7 +40,7 @@ export function draftFromAddress(address: Address): AddressDraft {
     city: address.city || '',
     state: address.state || '',
     postalCode: address.postalCode || '',
-    country: address.country || 'India',
+    country: (!address.country || address.country === 'India') ? 'United States' : address.country,
     isDefaultShipping: Boolean(address.isDefaultShipping),
   };
 }

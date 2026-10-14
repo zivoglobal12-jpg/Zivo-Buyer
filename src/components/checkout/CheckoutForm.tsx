@@ -24,6 +24,7 @@ interface CheckoutFormProps {
   lines: CheckoutLine[];
   amounts: Amounts;
   offerId?: string;
+  couponCode?: string;
 }
 
 const SECTION_HEADING = 'eyebrow border-b border-line pb-3 text-[10px] text-stone';
@@ -35,7 +36,7 @@ const LINK_BUTTON = 'rule-link self-start text-xs text-graphite transition-color
  * only ever a preview: checkout re-prices everything from the artwork records, so
  * a price change between the two renders is caught rather than honoured.
  */
-export function CheckoutForm({ buyer, lines, amounts, offerId }: CheckoutFormProps) {
+export function CheckoutForm({ buyer, lines, amounts, offerId, couponCode }: CheckoutFormProps) {
   const [addresses, setAddresses] = useState<Address[]>(buyer.addresses);
   const [selectedId, setSelectedId] = useState<string>(
     () => buyer.addresses.find((address) => address.isDefaultShipping)?._id ?? buyer.addresses[0]?._id ?? ''
@@ -67,6 +68,7 @@ export function CheckoutForm({ buyer, lines, amounts, offerId }: CheckoutFormPro
     }
     const body: Record<string, unknown> = { addressId: selected._id, notes };
     if (offerId) body.offerId = offerId;
+    else if (couponCode) body.couponCode = couponCode;
 
     const result = await clientFetch<CheckoutResult>('/api/buyer/checkout', { method: 'POST', body });
     return {
@@ -117,7 +119,7 @@ export function CheckoutForm({ buyer, lines, amounts, offerId }: CheckoutFormPro
                       {[address.line1, address.line2].filter(Boolean).join(', ')}
                     </span>
                     <span className="block text-sm text-graphite">
-                      {[address.city, address.state, address.postalCode, address.country].filter(Boolean).join(', ')}
+                      {[address.city, address.state, address.postalCode, (!address.country || address.country === 'India') ? 'United States' : address.country].filter(Boolean).join(', ')}
                     </span>
                   </span>
                 </label>
@@ -207,7 +209,7 @@ export function CheckoutForm({ buyer, lines, amounts, offerId }: CheckoutFormPro
           <h2 className="eyebrow border-b border-line pb-4 text-[10px] text-stone">Order total</h2>
 
           <div className="mt-5">
-            <OrderTotals amounts={amounts} />
+            <OrderTotals amounts={amounts} couponCode={couponCode} />
           </div>
 
           <div className="mt-7">

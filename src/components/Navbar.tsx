@@ -2,11 +2,12 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Search, ShoppingBag, User, LogOut } from 'lucide-react';
+import { Heart, Search, ShoppingBag } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { NotificationsBell } from '@/components/NotificationsBell';
+import { AccountMenu } from '@/components/AccountMenu';
+import { OffersButton } from '@/components/OffersPanel';
 import { clientFetch } from '@/lib/client-api';
 import { facetLabel } from '@/lib/format';
 import type { Facets } from '@/lib/types';
@@ -22,7 +23,7 @@ export function Navbar() {
   const [query, setQuery] = useState('');
   const [categories, setCategories] = useState<Array<{ value: string; count: number }>>([]);
   const [scrolled, setScrolled] = useState(false);
-  const { buyer, cartCount, logout } = useAuth();
+  const { buyer, cartCount } = useAuth();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -44,12 +45,6 @@ export function Navbar() {
       cancelled = true;
     };
   }, []);
-
-  const handleLogout = async () => {
-    await logout();
-    toast.success('Signed out');
-    router.push('/');
-  };
 
   const submitSearch = (event: React.FormEvent) => {
     event.preventDefault();
@@ -95,34 +90,24 @@ export function Navbar() {
           </div>
         </form>
 
-        <div className="flex shrink-0 items-center gap-5 text-ink">
+        <div className="flex shrink-0 items-center gap-4 text-ink sm:gap-5">
+          <OffersButton />
           <NotificationsBell key={buyer?.email ?? 'anonymous'} />
 
-          {buyer ? (
-            <div className="flex items-center gap-3">
-              <Link
-                href="/profile"
-                className="hidden text-sm text-ink transition-colors hover:text-brass-dark sm:block"
-              >
-                <span className="eyebrow mr-1.5 text-[10px] text-stone">Hi</span>
-                {buyer.name.split(' ')[0]}
-              </Link>
-              <button
-                onClick={handleLogout}
-                aria-label="Sign out"
-                className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-stone transition-colors hover:text-ink"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                <span className="hidden lg:inline">Sign out</span>
-              </button>
-            </div>
-          ) : (
-            <Link href="/login" className="flex items-center gap-2 transition-colors hover:text-brass-dark">
-              <span className="sr-only">Account</span>
-              <User className="h-5 w-5" strokeWidth={1.4} />
-              <span className="eyebrow hidden text-[10px] lg:inline">Sign in</span>
-            </Link>
-          )}
+          <Link
+            href="/profile/wishlist"
+            className="relative flex items-center justify-center transition-colors hover:text-brass-dark"
+          >
+            <span className="sr-only">Favourites{buyer?.savedCount ? `, ${buyer.savedCount} saved` : ''}</span>
+            <Heart className="h-5 w-5" strokeWidth={1.4} />
+            {buyer && buyer.savedCount > 0 && (
+              <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-ink px-1 text-[10px] font-bold leading-none text-paper">
+                {buyer.savedCount > 99 ? '99+' : buyer.savedCount}
+              </span>
+            )}
+          </Link>
+
+          <AccountMenu />
 
           <Link href="/cart" className="relative flex items-center justify-center transition-colors hover:text-brass-dark">
             <span className="sr-only">Cart{cartCount ? `, ${cartCount} items` : ''}</span>

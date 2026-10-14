@@ -152,6 +152,20 @@ export interface CartState {
   availableCount: number;
   amounts: Amounts;
   checkoutReady: boolean;
+  /** Present when a valid `?coupon=` code was applied to these totals. */
+  coupon?: AppliedCoupon | null;
+  couponError?: string;
+}
+
+export interface AppliedCoupon {
+  code: string;
+  label: string;
+}
+
+export interface PublicCoupon extends AppliedCoupon {
+  percentOff: number;
+  amountOffUsd: number;
+  minSubtotalUsd: number;
 }
 
 export type OrderStatus =

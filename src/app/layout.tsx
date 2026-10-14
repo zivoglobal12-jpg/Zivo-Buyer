@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
+import { OffersPanel } from "@/components/OffersPanel";
 import { getBuyerSafe } from "@/lib/session";
 import { getAppUrl } from "@/lib/config";
 import type { BuyerProfile } from "@/lib/types";
@@ -49,6 +50,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-full flex flex-col">
         <AuthProvider initialBuyer={buyer}>
           <div className="flex flex-col min-h-screen">{children}</div>
+          <OffersPanel />
         </AuthProvider>
         <Toaster position="bottom-right" richColors closeButton />
       </body>

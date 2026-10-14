@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1200" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Canvas weave: fine grain multiplied over every paint layer. -->
+    <filter id="canvas" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9 0.75" numOctaves="3" seed="7" result="grain"/>
+      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.45  0 0 0 0 0.4  0 0 0 0.22 0" result="tint"/>
+      <feComposite in="tint" in2="SourceGraphic" operator="in" result="tex"/>
+      <feBlend in="SourceGraphic" in2="tex" mode="multiply"/>
+    </filter>
+
+    <!-- Brushed edges: each shape is pushed around by low-frequency noise. -->
+    <filter id="brush" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="4" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="38" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="brushSoft" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02 0.06" numOctaves="3" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="0.6"/>
+    </filter>
+    <!-- Dry-brush streaks dragged horizontally across a layer. -->
+    <filter id="streaks" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.002 0.09" numOctaves="2" seed="21" result="s"/>
+      <feColorMatrix in="s" type="matrix" values="0 0 0 0 1  0 0 0 0 0.95  0 0 0 0 0.85  0 0 0 1.4 -0.55"/>
+    </filter>
+
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9dcc3"/>
+      <stop offset="0.55" stop-color="#e4c99c"/>
+      <stop offset="1" stop-color="#d9a978"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.45" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#f0a34a"/>
+      <stop offset="0.7" stop-color="#d9772f"/>
+      <stop offset="1" stop-color="#b85a26"/>
+    </radialGradient>
+    <linearGradient id="hillA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f5450"/>
+      <stop offset="1" stop-color="#1d3633"/>
+    </linearGradient>
+    <linearGradient id="hillB" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b4573a"/>
+      <stop offset="1" stop-color="#8f3b2a"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a2a22"/>
+      <stop offset="1" stop-color="#16110e"/>
+    </linearGradient>
+    <linearGradient id="vignette" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#121110" stop-opacity="0.15"/>
+      <stop offset="0.45" stop-color="#121110" stop-opacity="0"/>
+      <stop offset="0.72" stop-color="#121110" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#121110" stop-opacity="0.92"/>
+    </linearGradient>
+  </defs>
+
+  <g filter="url(#canvas)">
+    <!-- Ground of the canvas -->
+    <rect width="960" height="1200" fill="url(#sky)"/>
+
+    <!-- Pale wash bands -->
+    <g filter="url(#brushSoft)" opacity="0.7">
+      <rect x="-40" y="120" width="1040" height="90" fill="#efe4cf"/>
+      <rect x="-40" y="300" width="1040" height="60" fill="#e7cfa6"/>
+    </g>
+
+    <!-- The sun -->
+    <g filter="url(#brush)">
+      <circle cx="500" cy="360" r="175" fill="url(#sun)"/>
+      <circle cx="478" cy="337" r="110" fill="#f2b35c" opacity="0.45"/>
+    </g>
+
+    <!-- A thin blue horizon stroke -->
+    <path filter="url(#brushSoft)" d="M-20 560 C 200 545, 420 575, 640 555 S 900 548, 990 560 L 990 585 L -20 585 Z" fill="#6f8f9a" opacity="0.85"/>
+
+    <!-- Far mountain -->
+    <path filter="url(#brush)" d="M-40 640 L 120 520 L 250 600 L 400 470 L 560 610 L 700 540 L 1000 650 L 1000 760 L -40 760 Z" fill="url(#hillA)"/>
+
+    <!-- Terracotta mesa -->
+    <path filter="url(#brush)" d="M-40 760 C 120 700, 260 690, 380 720 C 520 755, 640 690, 780 700 C 880 705, 950 730, 1000 745 L 1000 900 L -40 900 Z" fill="url(#hillB)"/>
+
+    <!-- Ochre field -->
+    <path filter="url(#brushSoft)" d="M-40 870 C 180 840, 420 880, 620 850 C 780 828, 900 850, 1000 860 L 1000 960 L -40 960 Z" fill="#c99a4b"/>
+
+    <!-- Deep ground -->
+    <path filter="url(#brush)" d="M-40 940 C 200 915, 480 950, 700 925 C 840 910, 930 925, 1000 935 L 1000 1240 L -40 1240 Z" fill="url(#ground)"/>
+
+    <!-- Gestural marks -->
+    <g filter="url(#brushSoft)" fill="none" stroke-linecap="round">
+      <path d="M90 230 C 200 205, 300 240, 380 215" stroke="#2f5450" stroke-width="10" opacity="0.8"/>
+      <path d="M140 270 C 210 258, 260 275, 320 262" stroke="#b4573a" stroke-width="6" opacity="0.8"/>
+      <path d="M760 820 C 820 800, 870 815, 920 800" stroke="#e9dcc3" stroke-width="5" opacity="0.6"/>
+      <path d="M60 1000 C 160 985, 260 1005, 340 990" stroke="#c99a4b" stroke-width="4" opacity="0.5"/>
+    </g>
+
+    <!-- Small vermilion square, the painter's signature accent -->
+    <rect filter="url(#brushSoft)" x="150" y="640" width="54" height="54" fill="#d2452b" opacity="0.92"/>
+
+    <!-- Dry-brush texture over the whole surface -->
+    <rect width="960" height="1200" filter="url(#streaks)" opacity="0.18"/>
+  </g>
+
+  <!-- Darken the lower third so overlaid type stays legible -->
+  <rect width="960" height="1200" fill="url(#vignette)"/>
+</svg>

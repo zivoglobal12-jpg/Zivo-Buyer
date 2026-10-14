@@ -25,3 +25,10 @@ export const FIELD =
   'w-full border border-line-strong bg-paper px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-stone focus:border-brass';
 export const ERROR_BAND = 'border-l-2 border-wine bg-parchment p-3 text-sm leading-relaxed text-wine';
 export const WARN_BAND = 'border-l-2 border-brass bg-parchment p-3 text-sm leading-relaxed text-brass-dark';
+
+/**
+ * Artwork listings flow as a masonry wall: cards keep each piece's own shape, so
+ * neighbouring columns stagger (one tall, one short) instead of lining up in rows.
+ */
+export const ARTWORK_MASONRY =
+  'columns-2 gap-x-3 sm:gap-x-6 lg:columns-3 xl:columns-4 [&>*]:mb-7 sm:[&>*]:mb-10 [&>*]:break-inside-avoid';

@@ -57,7 +57,7 @@ export function ArtworkRail({
     const track = trackRef.current;
     if (!track) return;
     const firstCard = track.firstElementChild as HTMLElement | null;
-    const amount = firstCard ? firstCard.offsetWidth + 24 : track.clientWidth * 0.8;
+    const amount = firstCard ? firstCard.offsetWidth + 16 : track.clientWidth * 0.8;
     track.scrollBy({ left: direction * amount, behavior: 'smooth' });
   };
 
@@ -65,7 +65,7 @@ export function ArtworkRail({
     'flex h-10 w-10 items-center justify-center border transition-colors disabled:cursor-not-allowed';
 
   return (
-    <section className="mx-auto w-full max-w-[1400px] px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+    <section className="mx-auto w-full max-w-[1400px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
       <div className="mb-8 flex flex-col gap-5 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           {eyebrow && <p className="eyebrow mb-2.5 text-brass">{eyebrow}</p>}
@@ -105,9 +105,9 @@ export function ArtworkRail({
       {artworks.length === 0 ? (
         <p className="border border-dashed border-line-strong py-14 text-center text-sm text-stone">{emptyMessage}</p>
       ) : (
-        <div ref={trackRef} className="hide-scrollbar flex snap-x gap-6 overflow-x-auto pb-2">
+        <div ref={trackRef} className="hide-scrollbar flex snap-x gap-3 sm:gap-6 overflow-x-auto pb-2">
           {artworks.map((artwork) => (
-            <div key={artwork._id} className="w-[72vw] flex-none snap-start sm:w-[46vw] lg:w-[calc(25%-1.125rem)]">
+            <div key={artwork._id} className="w-[44vw] flex-none snap-start sm:w-[46vw] lg:w-[calc(25%-1.125rem)]">
               <ProductCard artwork={artwork} />
             </div>
           ))}
