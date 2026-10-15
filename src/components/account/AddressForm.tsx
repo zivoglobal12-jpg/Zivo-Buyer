@@ -45,9 +45,10 @@ export function draftFromAddress(address: Address): AddressDraft {
   };
 }
 
-/** The four fields the backend will not accept an address without. */
+/** The fields the backend will not accept an address without. */
 const REQUIRED: Array<{ key: keyof AddressDraft; label: string }> = [
   { key: 'recipient', label: 'Recipient name' },
+  { key: 'phone', label: 'Mobile number' },
   { key: 'line1', label: 'Address line 1' },
   { key: 'city', label: 'City' },
   { key: 'postalCode', label: 'Postal code' },
@@ -131,8 +132,21 @@ export function AddressForm({ initial, submitLabel, onSubmit, onCancel }: Addres
           <input className={inputClass} value={draft.country} onChange={set('country')} autoComplete="country-name" />
         </label>
         <label className={`${labelClass} sm:col-span-2`}>
-          Phone
-          <input className={inputClass} value={draft.phone} onChange={set('phone')} inputMode="tel" autoComplete="tel" />
+          <span>
+            Mobile number * <span className="normal-case tracking-normal">· for the courier on delivery day</span>
+          </span>
+          <input
+            className={inputClass}
+            value={draft.phone}
+            onChange={set('phone')}
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="+91 98765 43210"
+            pattern="[0-9+\-\s\(\)]{6,20}"
+            title="Digits, spaces and + - ( ) only"
+            required
+          />
         </label>
       </div>
 

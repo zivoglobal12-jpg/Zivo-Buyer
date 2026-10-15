@@ -6,6 +6,8 @@ import { ProductCard } from '@/components/ProductCard';
 import { ArtworkRail } from '@/components/ArtworkRail';
 import { CategorySlider } from '@/components/CategorySlider';
 import { HeroSlider } from '@/components/HeroSlider';
+import { PromoCards } from '@/components/PromoCards';
+import { ArtAdvisor } from '@/components/ArtAdvisor';
 import { ArtistTile } from '@/components/ArtistTile';
 import { SectionHeading } from '@/components/SectionHeading';
 import { Reveal } from '@/components/Reveal';
@@ -105,7 +107,13 @@ export default async function Home() {
       <Navbar />
 
       <main className="flex-1">
-        <HeroSlider promotions={promotions} featured={featured} />
+        {/* Laptops keep the full-width hero; phones and tablets get the swipeable offer cards. */}
+        <div className="hidden lg:block">
+          <HeroSlider promotions={promotions} featured={featured} />
+        </div>
+        <div className="lg:hidden">
+          <PromoCards promotions={promotions} />
+        </div>
 
         {/* Assurance bar — claims the backend actually enforces. */}
         <section aria-label="How we sell" className="border-b border-line bg-paper">
@@ -148,6 +156,8 @@ export default async function Home() {
         </section>
 
         <CategorySlider categories={categories} />
+
+        <ArtAdvisor artwork={rest[0] ?? hero ?? featured} />
 
         {hero && (
           <section className="bg-noir">

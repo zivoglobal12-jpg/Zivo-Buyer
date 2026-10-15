@@ -40,11 +40,14 @@ function Field({ id, label, type = 'text', value, onChange, autoComplete, requir
   );
 }
 
-export function ContactForm() {
+/** `?topic=advisory` (from the art-advice band) preselects the advisory topic. */
+export function ContactForm({ initialTopic }: { initialTopic?: string }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [topic, setTopic] = useState(TOPICS[0]);
+  const [topic, setTopic] = useState(
+    initialTopic === 'advisory' ? 'Commission or advisory' : TOPICS[0]
+  );
   const [message, setMessage] = useState('');
   const [stage, setStage] = useState<Stage>('idle');
   const [error, setError] = useState('');

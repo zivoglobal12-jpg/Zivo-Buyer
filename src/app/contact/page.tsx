@@ -16,7 +16,9 @@ const ROUTES = [
   { href: '/sell-with-us', label: 'Sell your work', detail: 'How artists are reviewed and listed.' },
 ];
 
-export default function ContactPage() {
+export default async function ContactPage({ searchParams }: { searchParams: Promise<{ topic?: string }> }) {
+  const { topic } = await searchParams;
+
   return (
     <div className="flex min-h-screen flex-col bg-paper font-sans text-ink">
       <Navbar />
@@ -34,7 +36,7 @@ export default function ContactPage() {
             </p>
 
             <div className="mt-10 max-w-2xl">
-              <ContactForm />
+              <ContactForm initialTopic={topic} />
             </div>
           </div>
 

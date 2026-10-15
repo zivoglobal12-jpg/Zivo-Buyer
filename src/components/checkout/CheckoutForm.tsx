@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { PayButton } from '@/components/PayButton';
 import { OrderTotals } from '@/components/commerce/OrderTotals';
 import { AddressForm, type AddressDraft } from '@/components/account/AddressForm';
-import { clientFetch } from '@/lib/client-api';
+import { clientFetch, describeClientError } from '@/lib/client-api';
 import { formatPrice } from '@/lib/format';
 import type { Address, Amounts, BuyerProfile, CheckoutResult, PaymentSession } from '@/lib/types';
 
@@ -45,6 +45,30 @@ export function CheckoutForm({ buyer, lines, amounts, offerId, couponCode }: Che
   const [notes, setNotes] = useState('');
 
   const selected = addresses.find((address) => address._id === selectedId) ?? null;
+  // Addresses saved before the number became mandatory are topped up here rather
+  // than failing at the gateway.
+  const needsPhone = Boolean(selected && !selected.phone?.trim());
+  const [phoneDraft, setPhoneDraft] = useState('');
+  const [savingPhone, setSavingPhone] = useState(false);
+
+  const savePhone = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!selected) return;
+    setSavingPhone(true);
+    try {
+      const updated = await clientFetch<Address>(`/api/buyer/addresses/${encodeURIComponent(selected._id)}`, {
+        method: 'PUT',
+        body: { phone: phoneDraft.trim() },
+      });
+      setAddresses((current) => current.map((address) => (address._id === updated._id ? updated : address)));
+      setPhoneDraft('');
+      toast.success('Mobile number saved');
+    } catch (cause) {
+      toast.error(describeClientError(cause));
+    } finally {
+      setSavingPhone(false);
+    }
+  };
   const total = amounts.totalUsd;
 
   const saveAddress = async (draft: AddressDraft) => {
@@ -124,6 +148,37 @@ export function CheckoutForm({ buyer, lines, amounts, offerId, couponCode }: Che
                   </span>
                 </label>
               ))}
+
+              {needsPhone && !adding && (
+                <form onSubmit={savePhone} className="border-l-2 border-brass bg-parchment p-4">
+                  <label htmlFor="checkout-phone" className="text-sm text-ink">
+                    Add a mobile number for this delivery
+                  </label>
+                  <p className="mt-1 text-[11px] text-stone">The courier calls this number on delivery day.</p>
+                  <div className="mt-3 flex gap-2">
+                    <input
+                      id="checkout-phone"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      required
+                      pattern="[0-9+\-\s\(\)]{6,20}"
+                      title="Digits, spaces and + - ( ) only"
+                      placeholder="+91 98765 43210"
+                      value={phoneDraft}
+                      onChange={(event) => setPhoneDraft(event.target.value)}
+                      className="w-full border border-line-strong bg-paper px-3 py-2.5 text-sm text-ink outline-none focus:border-brass"
+                    />
+                    <button
+                      type="submit"
+                      disabled={savingPhone || !phoneDraft.trim()}
+                      className="shrink-0 bg-ink px-4 text-[11px] uppercase tracking-[0.16em] text-paper transition-colors hover:bg-brass-dark disabled:cursor-not-allowed disabled:bg-mist"
+                    >
+                      {savingPhone ? 'Saving…' : 'Save'}
+                    </button>
+                  </div>
+                </form>
+              )}
 
               {!adding && (
                 <button type="button" onClick={() => setAdding(true)} className={LINK_BUTTON}>
@@ -213,7 +268,7 @@ export function CheckoutForm({ buyer, lines, amounts, offerId, couponCode }: Che
           </div>
 
           <div className="mt-7">
-            <PayButton start={startPayment} label={`Pay ${formatPrice(total)}`} />
+            <PayButton start={startPayment} label={`Pay ${formatPrice(total)}`} disabled={!selected || needsPhone} />
           </div>
 
           {!selected && (

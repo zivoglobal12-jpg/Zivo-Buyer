@@ -13,7 +13,6 @@ export function SignupForm() {
   const { buyer, signup } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -30,7 +29,7 @@ export function SignupForm() {
     setLoading(true);
     setError('');
 
-    const result = await signup({ name, email, password, phone });
+    const result = await signup({ name, email, password });
 
     if (result.ok) {
       toast.success('Account created');
@@ -90,21 +89,6 @@ export function SignupForm() {
           value={email}
           onChange={(event) => {
             setEmail(event.target.value);
-            clearError();
-          }}
-          disabled={loading}
-        />
-
-        <AuthInput
-          label="Phone"
-          hint="optional"
-          name="phone"
-          type="tel"
-          autoComplete="tel"
-          placeholder="For delivery updates"
-          value={phone}
-          onChange={(event) => {
-            setPhone(event.target.value);
             clearError();
           }}
           disabled={loading}
