@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Heart, Search, ShoppingBag } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import { useStorefront } from '@/context/StorefrontContext';
 import { NotificationsBell } from '@/components/NotificationsBell';
 import { AccountMenu } from '@/components/AccountMenu';
 import { OffersButton } from '@/components/OffersPanel';
@@ -12,18 +13,14 @@ import { clientFetch } from '@/lib/client-api';
 import { facetLabel } from '@/lib/format';
 import type { Facets } from '@/lib/types';
 
-const BASE_LINKS = [
-  { href: '/discover?sort=recent', label: 'New arrivals' },
-  { href: '/artists', label: 'Artists' },
-  { href: '/about', label: 'About' },
-];
-
 export function Navbar() {
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [categories, setCategories] = useState<Array<{ value: string; count: number }>>([]);
   const [scrolled, setScrolled] = useState(false);
   const { buyer, cartCount } = useAuth();
+  // The menu links are edited in SELL → Storefront Content → Navigation.
+  const navLinks = useStorefront()?.content.navigation.links ?? [];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -146,7 +143,7 @@ export function Navbar() {
 
       <nav aria-label="Collection" className="hidden border-t border-line md:block">
         <div className="hide-scrollbar mx-auto flex max-w-[1400px] items-center gap-8 overflow-x-auto px-4 py-3 sm:px-6 lg:px-8">
-          {BASE_LINKS.map((link) => (
+          {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}

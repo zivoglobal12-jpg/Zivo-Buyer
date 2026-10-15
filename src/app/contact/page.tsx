@@ -3,21 +3,18 @@ import Link from 'next/link';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { ContactForm } from '@/components/ContactForm';
+import { getStorefront } from '@/lib/storefront';
 
 export const metadata: Metadata = {
   title: 'Contact',
   description: 'Ask about a work on the wall, an offer, a commission, or listing your own practice on Kalivo.',
 };
 
-const ROUTES = [
-  { href: '/faq', label: 'Buyer FAQ', detail: 'Shipping, condition reports, certificates and payment.' },
-  { href: '/returns', label: 'Returns & refunds', detail: 'The 14-day window and how a return is arranged.' },
-  { href: '/advisory', label: 'Art advisory', detail: 'Curated shortlists for a specific room or budget.' },
-  { href: '/sell-with-us', label: 'Sell your work', detail: 'How artists are reviewed and listed.' },
-];
 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ topic?: string }> }) {
   const { topic } = await searchParams;
+  const contact = (await getStorefront())?.content.contact;
+  const routes = contact?.routes ?? [];
 
   return (
     <div className="flex min-h-screen flex-col bg-paper font-sans text-ink">
@@ -36,15 +33,16 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
             </p>
 
             <div className="mt-10 max-w-2xl">
-              <ContactForm initialTopic={topic} />
+              <ContactForm topics={contact?.topics ?? []} initialTopic={topic} />
             </div>
           </div>
 
+          {routes.length ? (
           <aside className="lg:col-span-1">
             <div className="border-t border-line-strong pt-6">
               <h2 className="eyebrow text-graphite">Likely faster than a message</h2>
               <ul className="mt-6 space-y-6">
-                {ROUTES.map((route) => (
+                {routes.map((route) => (
                   <li key={route.href}>
                     <Link href={route.href} className="group block">
                       <span className="rule-link font-serif text-[17px] text-ink">{route.label}</span>
@@ -55,6 +53,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
               </ul>
             </div>
           </aside>
+          ) : null}
         </div>
       </main>
 

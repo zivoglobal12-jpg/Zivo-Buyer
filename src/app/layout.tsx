@@ -3,8 +3,10 @@ import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
+import { StorefrontProvider } from "@/context/StorefrontContext";
 import { OfferBar, OffersPanel } from "@/components/OffersPanel";
 import { getBuyerSafe } from "@/lib/session";
+import { getStorefront } from "@/lib/storefront";
 import { getAppUrl } from "@/lib/config";
 import type { BuyerProfile } from "@/lib/types";
 
@@ -36,11 +38,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // An unreachable backend must not blank the whole site: the shell renders
   // signed-out and each data-driven page surfaces its own error boundary.
   let buyer: BuyerProfile | null = null;
+  const storefrontRead = getStorefront();
   try {
     buyer = await getBuyerSafe();
   } catch (error) {
     console.error('[layout] profile unavailable:', error instanceof Error ? error.message : error);
   }
+  const storefront = await storefrontRead;
 
   return (
     <html
@@ -49,9 +53,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     >
       <body className="min-h-full flex flex-col">
         <AuthProvider initialBuyer={buyer}>
-          <OfferBar />
-          <div className="flex flex-col min-h-screen">{children}</div>
-          <OffersPanel />
+          <StorefrontProvider value={storefront}>
+            <OfferBar />
+            <div className="flex flex-col min-h-screen">{children}</div>
+            <OffersPanel />
+          </StorefrontProvider>
         </AuthProvider>
         <Toaster position="bottom-right" richColors closeButton />
       </body>

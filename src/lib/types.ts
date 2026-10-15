@@ -169,10 +169,59 @@ export interface PublicCoupon extends AppliedCoupon {
   expiresAt?: string | null;
 }
 
-/** GET /api/buyer/storefront — both lists are managed in the SELL admin. */
+export interface NavLink {
+  label: string;
+  href: string;
+}
+
+export interface SectionCopy {
+  eyebrow: string;
+  title: string;
+  description: string;
+}
+
+/** Storefront copy and imagery, edited in SELL → Storefront → Storefront Content. */
+export interface StorefrontContent {
+  navigation: { links: NavLink[] };
+  home: {
+    assurances: Array<{ title: string; body: string }>;
+    collection: SectionCopy;
+    categories: SectionCopy;
+    statement: SectionCopy;
+    howItWorks: {
+      eyebrow: string;
+      title: string;
+      steps: Array<{ title: string; body: string; href: string; hrefLabel: string }>;
+    };
+    artists: SectionCopy;
+    justIn: SectionCopy;
+    closing: {
+      eyebrow: string;
+      title: string;
+      body: string;
+      primaryLabel: string;
+      primaryLink: string;
+      secondaryLabel: string;
+      secondaryLink: string;
+    };
+  };
+  advisor: { enabled: boolean; title: string; body: string; ctaLabel: string; ctaLink: string; imageUrl: string };
+  auth: { eyebrow: string; heading: string; body: string; imageUrl: string };
+  footer: {
+    tagline: string;
+    newsletterLabel: string;
+    copyright: string;
+    columns: Array<{ heading: string; links: NavLink[] }>;
+    legalLinks: NavLink[];
+  };
+  contact: { topics: string[]; routes: Array<NavLink & { detail: string }> };
+}
+
+/** GET /api/buyer/storefront — everything here is managed in the SELL admin. */
 export interface StorefrontInfo {
   coupons: PublicCoupon[];
   announcements: Array<{ id: string; text: string; link?: string }>;
+  content: StorefrontContent;
 }
 
 export type OrderStatus =

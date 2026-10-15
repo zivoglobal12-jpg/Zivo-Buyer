@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { Check } from 'lucide-react';
 import { clientEnvelope, describeClientError } from '@/lib/client-api';
 
-const TOPICS = ['Buying a work', 'Offer or negotiation', 'Commission or advisory', 'Selling my work', 'Something else'];
 
 type Stage = 'idle' | 'saving' | 'done';
 
@@ -40,13 +39,16 @@ function Field({ id, label, type = 'text', value, onChange, autoComplete, requir
   );
 }
 
-/** `?topic=advisory` (from the art-advice band) preselects the advisory topic. */
-export function ContactForm({ initialTopic }: { initialTopic?: string }) {
+/**
+ * Topics come from SELL → Storefront Content → Contact. `?topic=advisory` (from
+ * the art-advice band) preselects the first topic that mentions advisory.
+ */
+export function ContactForm({ topics, initialTopic }: { topics: string[]; initialTopic?: string }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [topic, setTopic] = useState(
-    initialTopic === 'advisory' ? 'Commission or advisory' : TOPICS[0]
+    () => (initialTopic === 'advisory' && topics.find((t) => /advis/i.test(t))) || topics[0] || 'General'
   );
   const [message, setMessage] = useState('');
   const [stage, setStage] = useState<Stage>('idle');
@@ -114,7 +116,7 @@ export function ContactForm({ initialTopic }: { initialTopic?: string }) {
       <div>
         <span className="eyebrow mb-2 block text-[10px] text-graphite">What is it about?</span>
         <div className="flex flex-wrap gap-2">
-          {TOPICS.map((option) => {
+          {topics.map((option) => {
             const selected = option === topic;
             return (
               <button

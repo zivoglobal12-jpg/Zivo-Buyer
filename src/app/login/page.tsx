@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <AuthShell heading="Originals, not prints">
+    <AuthShell>
       <Suspense fallback={<div className="h-[320px] animate-fade bg-parchment" />}>
         <LoginForm />
       </Suspense>

@@ -4,13 +4,13 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ArtworkImage } from './ArtworkImage';
-import type { CategoryTile } from '@/lib/types';
+import type { CategoryTile, SectionCopy } from '@/lib/types';
 
 /**
  * Category browsing rail. Tiles are the categories the buyer can actually buy
  * from, each labelled with how many works it holds.
  */
-export function CategorySlider({ categories }: { categories: CategoryTile[] }) {
+export function CategorySlider({ categories, copy }: { categories: CategoryTile[]; copy?: SectionCopy }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ atStart: true, atEnd: true });
 
@@ -49,10 +49,11 @@ export function CategorySlider({ categories }: { categories: CategoryTile[] }) {
       <div className="mx-auto w-full max-w-[1400px] px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="eyebrow mb-2.5 text-brass">Browse</p>
+            {copy?.eyebrow && <p className="eyebrow mb-2.5 text-brass">{copy.eyebrow}</p>}
             <h2 className="font-serif text-[24px] leading-tight tracking-[-0.01em] text-ink sm:text-[30px]">
-              Shop by category
+              {copy?.title}
             </h2>
+            {copy?.description && <p className="mt-2 max-w-xl text-sm leading-relaxed text-stone">{copy.description}</p>}
           </div>
           <div className="flex gap-2">
             <button

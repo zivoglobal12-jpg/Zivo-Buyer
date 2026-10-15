@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { BadgePercent, Check, Copy, Megaphone, ShieldCheck, Truck, X } from 'lucide-react';
+import { BadgePercent, Check, Copy, Megaphone, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { clientFetch } from '@/lib/client-api';
+import { useStorefront } from '@/context/StorefrontContext';
 import { formatPrice } from '@/lib/format';
-import type { PublicCoupon, StorefrontInfo } from '@/lib/types';
+import type { PublicCoupon } from '@/lib/types';
 
 /** Any button on the site can open the panel by dispatching this event. */
 export const OPEN_OFFERS_EVENT = 'kalivo:open-offers';
@@ -15,40 +15,6 @@ export const OPEN_OFFERS_EVENT = 'kalivo:open-offers';
 export function openOffers() {
   window.dispatchEvent(new Event(OPEN_OFFERS_EVENT));
 }
-
-/**
- * Coupons and announcements, both managed in the SELL admin (Storefront →
- * Coupons / Store Settings). One request per page load, shared by the bar and the panel.
- */
-let storefrontRequest: Promise<StorefrontInfo> | null = null;
-function loadStorefront(): Promise<StorefrontInfo> {
-  if (!storefrontRequest) {
-    storefrontRequest = clientFetch<StorefrontInfo>('/api/buyer/storefront').catch(() => {
-      storefrontRequest = null;
-      return { coupons: [], announcements: [] };
-    });
-  }
-  return storefrontRequest;
-}
-
-function useStorefront(enabled = true) {
-  const [info, setInfo] = useState<StorefrontInfo | null>(null);
-  useEffect(() => {
-    if (!enabled) return;
-    let live = true;
-    loadStorefront().then((data) => live && setInfo(data));
-    return () => {
-      live = false;
-    };
-  }, [enabled]);
-  return info;
-}
-
-/** Shown when the admin has not written any announcements of their own. */
-const DEFAULT_LINES = [
-  { key: 'shipping', icon: Truck, text: 'Complimentary insured shipping on every artwork' },
-  { key: 'original', icon: ShieldCheck, text: 'Every piece is an original, reviewed by our curators' },
-];
 
 function offerAmount(coupon: PublicCoupon) {
   return coupon.percentOff ? `${coupon.percentOff}% OFF` : `${formatPrice(coupon.amountOffUsd)} OFF`;
@@ -72,8 +38,8 @@ const ROTATE_MS = 3500;
 
 /**
  * The announcement strip above the navbar. Messages take turns, sliding up one
- * at a time; the coupon lines open the offers panel. Every claim here is one the
- * checkout actually honours (complimentary insured shipping, backend coupons).
+ * at a time; the coupon lines open the offers panel. Coupons and the other lines
+ * come from the SELL admin (Coupons, Store Settings → announcements).
  */
 export function OfferBar() {
   const pathname = usePathname();
@@ -90,14 +56,12 @@ export function OfferBar() {
       text: `${offerAmount(coupon)} with code ${coupon.code}${coupon.minSubtotalUsd ? ` on orders over ${formatPrice(coupon.minSubtotalUsd)}` : ''}`,
       offer: true,
     })),
-    ...(announcements.length
-      ? announcements.map((a) => ({
-          key: `a:${a.id}`,
-          icon: <Megaphone className="h-3.5 w-3.5 shrink-0" />,
-          text: a.text,
-          link: a.link || undefined,
-        }))
-      : DEFAULT_LINES.map(({ key, icon: Icon, text }) => ({ key, icon: <Icon className="h-3.5 w-3.5 shrink-0" />, text }))),
+    ...announcements.map((a) => ({
+      key: `a:${a.id}`,
+      icon: <Megaphone className="h-3.5 w-3.5 shrink-0" />,
+      text: a.text,
+      link: a.link || undefined,
+    })),
   ];
   const count = messages.length;
 
@@ -107,7 +71,8 @@ export function OfferBar() {
     return () => clearInterval(timer);
   }, [paused, count]);
 
-  if (pathname.startsWith('/checkout') || pathname === '/login' || pathname === '/signup') return null;
+  // Nothing published in the admin means no bar at all, not an empty strip.
+  if (count === 0 || pathname.startsWith('/checkout') || pathname === '/login' || pathname === '/signup') return null;
 
   const active = index % count;
 
@@ -149,7 +114,7 @@ export function OffersPanel() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
-  const coupons = useStorefront(open)?.coupons ?? null;
+  const coupons = useStorefront()?.coupons ?? [];
 
   const show = useCallback(() => setOpen(true), []);
 
@@ -210,9 +175,8 @@ export function OffersPanel() {
         </div>
 
         <ul className="flex max-h-[60vh] flex-col gap-4 overflow-y-auto px-5 py-6">
-          {coupons === null && <li className="text-sm text-stone">Loading offers…</li>}
-          {coupons?.length === 0 && <li className="text-sm text-stone">No offers are running right now.</li>}
-          {coupons?.map((coupon) => (
+          {coupons.length === 0 && <li className="text-sm text-stone">No offers are running right now.</li>}
+          {coupons.map((coupon) => (
             <li key={coupon.code} className="relative flex overflow-hidden rounded-xl border border-line bg-parchment">
               {/* Ticket stub with punched notches */}
               <div className="relative flex w-24 shrink-0 flex-col items-center justify-center bg-plum px-2 py-4 text-center text-paper">

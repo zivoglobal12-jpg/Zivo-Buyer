@@ -13,52 +13,10 @@ import { SectionHeading } from '@/components/SectionHeading';
 import { Reveal } from '@/components/Reveal';
 import { ArtworkImage } from '@/components/ArtworkImage';
 import { getArtists, getCatalogArtworks, getCategoryTiles, getPromotions } from '@/lib/catalog';
+import { getStorefront } from '@/lib/storefront';
 import { DEFAULT_QUERY, PRICE_BANDS, catalogHref, daysAgo } from '@/lib/catalog-query';
 import { formatPrice } from '@/lib/format';
 import type { Artwork } from '@/lib/types';
-
-const ASSURANCES = [
-  {
-    title: 'Certificate of authenticity',
-    body: 'Every original ships with its certificate number and the artist’s statement.',
-  },
-  {
-    title: '14-day returns',
-    body: 'Changed your mind? Start a return within fourteen days of delivery.',
-  },
-  {
-    title: 'Delivery included',
-    body: 'Shipping is carried by us on every order, packed for fine art.',
-  },
-  {
-    title: 'Secure checkout',
-    body: 'Cards, UPI and net banking through Razorpay, with encrypted transactions.',
-  },
-];
-
-const STEPS = [
-  {
-    number: '01',
-    title: 'Find the work',
-    body: 'Filter the collection by category, medium, artist or budget. Every listing you see is on sale right now.',
-    href: '/discover',
-    hrefLabel: 'Browse the collection',
-  },
-  {
-    number: '02',
-    title: 'Buy outright, or offer',
-    body: 'Add to cart for instant checkout, or open an offer on a piece and negotiate with our curators.',
-    href: '/artists',
-    hrefLabel: 'Meet the artists',
-  },
-  {
-    number: '03',
-    title: 'Delivered and certified',
-    body: 'We pack, certify and dispatch, then track the piece to your door and stay available for returns.',
-    href: '/profile/orders',
-    hrefLabel: 'Track an order',
-  },
-];
 
 /** A statement piece rendered as an editorial panel rather than a shop tile. */
 function StatementPanel({ artwork, className = '' }: { artwork: Artwork; className?: string }) {
@@ -89,14 +47,19 @@ export default async function Home() {
 
   // One round trip per distinct slice; each section asks for different work, so
   // the home page is never the same four cards repeated three times.
-  const [promotions, categories, curated, newThisWeek, statement, artists] = await Promise.all([
+  const [promotions, categories, curated, newThisWeek, statement, artists, storefront] = await Promise.all([
     getPromotions(),
     getCategoryTiles(),
     getCatalogArtworks({ ...DEFAULT_QUERY, limit: 12 }),
     getCatalogArtworks({ ...DEFAULT_QUERY, limit: 8, since }),
     getCatalogArtworks({ ...DEFAULT_QUERY, limit: 3, sort: 'price_desc' }),
     getArtists(),
+    getStorefront(),
   ]);
+
+  // Every heading and line of copy below is edited in SELL → Storefront Content.
+  const home = storefront?.content.home;
+  const advisor = storefront?.content.advisor;
 
   const featured = newThisWeek.items[0] ?? curated.items[0] ?? statement.items[0] ?? null;
   const [hero, ...rest] = statement.items;
@@ -115,10 +78,10 @@ export default async function Home() {
           <PromoCards promotions={promotions} />
         </div>
 
-        {/* Assurance bar — claims the backend actually enforces. */}
+        {home?.assurances.length ? (
         <section aria-label="How we sell" className="border-b border-line bg-paper">
           <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-x-8 gap-y-6 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
-            {ASSURANCES.map((item) => (
+            {home.assurances.map((item) => (
               <div key={item.title} className="border-l border-line pl-4">
                 <h2 className="font-serif text-[15px] leading-snug text-ink">{item.title}</h2>
                 <p className="mt-1.5 text-xs leading-relaxed text-stone">{item.body}</p>
@@ -126,14 +89,14 @@ export default async function Home() {
             ))}
           </div>
         </section>
+        ) : null}
 
         <section className="mx-auto w-full max-w-[1400px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
           <Reveal>
             <SectionHeading
-              eyebrow="The collection"
-              title="Originals chosen by our curators"
-              description={`${curated.pagination.total} ${curated.pagination.total === 1 ? 'work is' : 'works are'
-                } on sale now. Each piece is reviewed before it hangs here.`}
+              eyebrow={home?.collection.eyebrow}
+              title={home?.collection.title ?? ''}
+              description={`${curated.pagination.total} ${curated.pagination.total === 1 ? 'work is' : 'works are'} on sale now. ${home?.collection.description ?? ''}`.trim()}
               action={{ href: '/discover', label: 'Browse all' }}
             />
           </Reveal>
@@ -155,9 +118,9 @@ export default async function Home() {
           )}
         </section>
 
-        <CategorySlider categories={categories} />
+        <CategorySlider categories={categories} copy={home?.categories} />
 
-        <ArtAdvisor artwork={rest[0] ?? hero ?? featured} />
+        {advisor ? <ArtAdvisor advisor={advisor} artwork={rest[0] ?? hero ?? featured} /> : null}
 
         {hero && (
           <section className="bg-noir">
@@ -165,9 +128,9 @@ export default async function Home() {
               <Reveal>
                 <SectionHeading
                   tone="paper"
-                  eyebrow="Statement pieces"
-                  title="Work that holds the room"
-                  description="The highest-valued originals currently on sale, chosen for scale, medium and the artist’s record."
+                  eyebrow={home?.statement.eyebrow}
+                  title={home?.statement.title ?? ''}
+                  description={home?.statement.description}
                   action={{ href: '/discover?sort=price_desc', label: 'See all' }}
                 />
               </Reveal>
@@ -198,42 +161,46 @@ export default async function Home() {
           </section>
         )}
 
+        {home?.howItWorks.steps.length ? (
         <section className="border-y border-line bg-parchment">
           <div className="mx-auto w-full max-w-[1400px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
             <Reveal>
               <SectionHeading
-                eyebrow="How it works"
-                title="Collecting, without the guesswork"
+                eyebrow={home.howItWorks.eyebrow}
+                title={home.howItWorks.title}
                 action={{ href: '/about', label: 'About Kalivo Art' }}
               />
             </Reveal>
             <ol className="mt-12 grid grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-0">
-              {STEPS.map((step, index) => (
+              {home.howItWorks.steps.map((step, index) => (
                 <li
-                  key={step.number}
+                  key={step.title}
                   className={`flex flex-col ${index > 0 ? 'sm:border-l sm:border-line sm:pl-10' : ''}`}
                 >
-                  <span className="font-serif text-[40px] leading-none text-linen">{step.number}</span>
+                  <span className="font-serif text-[40px] leading-none text-linen">{String(index + 1).padStart(2, '0')}</span>
                   <h3 className="mt-5 font-serif text-[20px] text-ink">{step.title}</h3>
                   <p className="mt-3 max-w-sm text-sm leading-relaxed text-graphite">{step.body}</p>
-                  <Link
-                    href={step.href}
-                    className="eyebrow rule-link mt-6 whitespace-nowrap text-[10px] text-brass-dark hover:text-ink"
-                  >
-                    {step.hrefLabel}
-                  </Link>
+                  {step.href && step.hrefLabel ? (
+                    <Link
+                      href={step.href}
+                      className="eyebrow rule-link mt-6 whitespace-nowrap text-[10px] text-brass-dark hover:text-ink"
+                    >
+                      {step.hrefLabel}
+                    </Link>
+                  ) : null}
                 </li>
               ))}
             </ol>
           </div>
         </section>
+        ) : null}
 
         <section className="mx-auto w-full max-w-[1400px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
           <Reveal>
             <SectionHeading
-              eyebrow="Represented"
-              title="The artists behind the work"
-              description="Every listing on Kalivo comes from an artist we review and stand behind."
+              eyebrow={home?.artists.eyebrow}
+              title={home?.artists.title ?? ''}
+              description={home?.artists.description}
               action={{ href: '/artists', label: 'All artists' }}
             />
           </Reveal>
@@ -252,8 +219,9 @@ export default async function Home() {
         </section>
 
         <ArtworkRail
-          eyebrow="Just in"
-          title="New this week"
+          eyebrow={home?.justIn.eyebrow ?? ''}
+          title={home?.justIn.title ?? ''}
+          description={home?.justIn.description || undefined}
           artworks={newThisWeek.items}
           href="/discover?sort=recent"
           hrefLabel="See everything new"
@@ -262,32 +230,35 @@ export default async function Home() {
 
         {/* The collector list lives in the footer, so the home page closes on the
             collection itself rather than a second email field. */}
+        {home?.closing.title ? (
         <section className="border-t border-line bg-noir">
           <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-9 px-4 py-16 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:px-8 lg:py-20">
             <div className="max-w-xl">
-              <p className="eyebrow mb-3 text-brass-light">Next step</p>
+              {home.closing.eyebrow && <p className="eyebrow mb-3 text-brass-light">{home.closing.eyebrow}</p>}
               <h2 className="font-serif text-[26px] leading-tight tracking-[-0.01em] text-paper sm:text-[34px]">
-                The right piece is already hanging here.
+                {home.closing.title}
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-paper/60">
-                Create an account to save work, open an offer on a piece you love, and follow an order from checkout
-                to your wall.
-              </p>
+              {home.closing.body && <p className="mt-4 text-sm leading-relaxed text-paper/60">{home.closing.body}</p>}
             </div>
             <div className="flex flex-wrap items-center gap-6">
-              <Link
-                href="/discover"
-                className="eyebrow group inline-flex items-center gap-2 bg-paper px-7 py-3.5 text-[11px] text-ink transition-colors hover:bg-brass-light"
-              >
-                Browse the collection
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-              <Link href="/signup" className="eyebrow rule-link text-[11px] text-paper/70 hover:text-paper">
-                Create an account
-              </Link>
+              {home.closing.primaryLabel && home.closing.primaryLink ? (
+                <Link
+                  href={home.closing.primaryLink}
+                  className="eyebrow group inline-flex items-center gap-2 bg-paper px-7 py-3.5 text-[11px] text-ink transition-colors hover:bg-brass-light"
+                >
+                  {home.closing.primaryLabel}
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Link>
+              ) : null}
+              {home.closing.secondaryLabel && home.closing.secondaryLink ? (
+                <Link href={home.closing.secondaryLink} className="eyebrow rule-link text-[11px] text-paper/70 hover:text-paper">
+                  {home.closing.secondaryLabel}
+                </Link>
+              ) : null}
             </div>
           </div>
         </section>
+        ) : null}
       </main>
 
       <Footer />
