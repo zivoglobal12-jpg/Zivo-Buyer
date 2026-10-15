@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { BadgePercent, Check, Copy, ShieldCheck, Truck, X } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { BadgePercent, Check, Copy, Megaphone, ShieldCheck, Truck, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { clientFetch } from '@/lib/client-api';
 import { formatPrice } from '@/lib/format';
-import type { PublicCoupon } from '@/lib/types';
+import type { PublicCoupon, StorefrontInfo } from '@/lib/types';
 
 /** Any button on the site can open the panel by dispatching this event. */
 export const OPEN_OFFERS_EVENT = 'kalivo:open-offers';
@@ -16,30 +16,39 @@ export function openOffers() {
   window.dispatchEvent(new Event(OPEN_OFFERS_EVENT));
 }
 
-/** One request per page load, shared by the bar and the panel. */
-let couponsRequest: Promise<PublicCoupon[]> | null = null;
-function loadCoupons(): Promise<PublicCoupon[]> {
-  if (!couponsRequest) {
-    couponsRequest = clientFetch<PublicCoupon[]>('/api/buyer/coupons').catch(() => {
-      couponsRequest = null;
-      return [];
+/**
+ * Coupons and announcements, both managed in the SELL admin (Storefront →
+ * Coupons / Store Settings). One request per page load, shared by the bar and the panel.
+ */
+let storefrontRequest: Promise<StorefrontInfo> | null = null;
+function loadStorefront(): Promise<StorefrontInfo> {
+  if (!storefrontRequest) {
+    storefrontRequest = clientFetch<StorefrontInfo>('/api/buyer/storefront').catch(() => {
+      storefrontRequest = null;
+      return { coupons: [], announcements: [] };
     });
   }
-  return couponsRequest;
+  return storefrontRequest;
 }
 
-function useCoupons(enabled = true) {
-  const [coupons, setCoupons] = useState<PublicCoupon[] | null>(null);
+function useStorefront(enabled = true) {
+  const [info, setInfo] = useState<StorefrontInfo | null>(null);
   useEffect(() => {
     if (!enabled) return;
     let live = true;
-    loadCoupons().then((list) => live && setCoupons(list));
+    loadStorefront().then((data) => live && setInfo(data));
     return () => {
       live = false;
     };
   }, [enabled]);
-  return coupons;
+  return info;
 }
+
+/** Shown when the admin has not written any announcements of their own. */
+const DEFAULT_LINES = [
+  { key: 'shipping', icon: Truck, text: 'Complimentary insured shipping on every artwork' },
+  { key: 'original', icon: ShieldCheck, text: 'Every piece is an original, reviewed by our curators' },
+];
 
 function offerAmount(coupon: PublicCoupon) {
   return coupon.percentOff ? `${coupon.percentOff}% OFF` : `${formatPrice(coupon.amountOffUsd)} OFF`;
@@ -68,27 +77,27 @@ const ROTATE_MS = 3500;
  */
 export function OfferBar() {
   const pathname = usePathname();
-  const coupons = useCoupons();
+  const router = useRouter();
+  const storefront = useStorefront();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
-  const messages: Array<{ key: string; icon: React.ReactNode; text: string; offer?: boolean }> = [
-    ...(coupons ?? []).map((coupon) => ({
+  const announcements = storefront?.announcements ?? [];
+  const messages: Array<{ key: string; icon: React.ReactNode; text: string; offer?: boolean; link?: string }> = [
+    ...(storefront?.coupons ?? []).map((coupon) => ({
       key: coupon.code,
       icon: <BadgePercent className="h-3.5 w-3.5 shrink-0" />,
       text: `${offerAmount(coupon)} with code ${coupon.code}${coupon.minSubtotalUsd ? ` on orders over ${formatPrice(coupon.minSubtotalUsd)}` : ''}`,
       offer: true,
     })),
-    {
-      key: 'shipping',
-      icon: <Truck className="h-3.5 w-3.5 shrink-0" />,
-      text: 'Complimentary insured shipping on every artwork',
-    },
-    {
-      key: 'original',
-      icon: <ShieldCheck className="h-3.5 w-3.5 shrink-0" />,
-      text: 'Every piece is an original, reviewed by our curators',
-    },
+    ...(announcements.length
+      ? announcements.map((a) => ({
+          key: `a:${a.id}`,
+          icon: <Megaphone className="h-3.5 w-3.5 shrink-0" />,
+          text: a.text,
+          link: a.link || undefined,
+        }))
+      : DEFAULT_LINES.map(({ key, icon: Icon, text }) => ({ key, icon: <Icon className="h-3.5 w-3.5 shrink-0" />, text }))),
   ];
   const count = messages.length;
 
@@ -114,7 +123,7 @@ export function OfferBar() {
         <button
           key={message.key}
           type="button"
-          onClick={openOffers}
+          onClick={() => (message.link ? router.push(message.link) : openOffers())}
           tabIndex={i === active ? 0 : -1}
           aria-hidden={i !== active}
           className={`absolute inset-0 flex items-center justify-center gap-2 px-6 text-[12px] leading-snug tracking-wide transition-all duration-500 ease-out sm:text-[13px] ${
@@ -140,7 +149,7 @@ export function OffersPanel() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
-  const coupons = useCoupons(open);
+  const coupons = useStorefront(open)?.coupons ?? null;
 
   const show = useCallback(() => setOpen(true), []);
 

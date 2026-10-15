@@ -166,6 +166,13 @@ export interface PublicCoupon extends AppliedCoupon {
   percentOff: number;
   amountOffUsd: number;
   minSubtotalUsd: number;
+  expiresAt?: string | null;
+}
+
+/** GET /api/buyer/storefront — both lists are managed in the SELL admin. */
+export interface StorefrontInfo {
+  coupons: PublicCoupon[];
+  announcements: Array<{ id: string; text: string; link?: string }>;
 }
 
 export type OrderStatus =
