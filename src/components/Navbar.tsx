@@ -9,6 +9,7 @@ import { useStorefront } from '@/context/StorefrontContext';
 import { NotificationsBell } from '@/components/NotificationsBell';
 import { AccountMenu } from '@/components/AccountMenu';
 import { OffersButton } from '@/components/OffersPanel';
+import { MobileMenu } from '@/components/MobileMenu';
 import { clientFetch } from '@/lib/client-api';
 import { facetLabel } from '@/lib/format';
 import type { Facets } from '@/lib/types';
@@ -56,6 +57,8 @@ export function Navbar() {
           scrolled ? 'h-[60px]' : 'h-[76px]'
         }`}
       >
+        <div className="flex items-center gap-1">
+        <MobileMenu navLinks={navLinks} categories={categories} />
         <Link href="/" className="shrink-0" aria-label="Kalivo Art home">
           <span
             className={`font-serif tracking-[-0.01em] text-ink transition-all duration-300 ${
@@ -65,6 +68,7 @@ export function Navbar() {
             Kalivo<span className="text-brass">.</span>
           </span>
         </Link>
+        </div>
 
         <form onSubmit={submitSearch} className="hidden max-w-xl flex-1 md:block" role="search">
           <div className="relative">

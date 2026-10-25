@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ChevronDown, MapPin } from 'lucide-react';
+import { BadgeCheck, ChevronDown, Lock, MapPin, RotateCcw, Truck } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { ArtworkRail } from '@/components/ArtworkRail';
@@ -10,6 +10,15 @@ import { PurchasePanel } from '@/components/product/PurchasePanel';
 import { SaveShareButtons } from '@/components/product/SaveShareButtons';
 import { findArtwork, getRelatedArtworks } from '@/lib/catalog';
 import { formatPrice, titleCase } from '@/lib/format';
+import { RecentlyViewed } from '@/components/RecentlyViewed';
+import { getAppUrl } from '@/lib/config';
+
+const TRUST = [
+  { icon: BadgeCheck, title: 'Certified original', text: 'Certificate of authenticity included' },
+  { icon: Truck, title: 'Insured delivery', text: 'Packed for fine art, tracked to your door' },
+  { icon: RotateCcw, title: '14-day returns', text: 'Changed your mind? Send it back' },
+  { icon: Lock, title: 'Secure payment', text: 'Cards, UPI & net banking via Razorpay' },
+];
 
 interface ProductPageProps {
   params: Promise<{ id: string }>;
@@ -69,11 +78,33 @@ export default async function ProductDetails({ params }: ProductPageProps) {
   if (!artwork) notFound();
 
   const related = await getRelatedArtworks(artwork);
+  const base = getAppUrl().replace(/\/$/, '');
+  const available = artwork.status === 'active' && artwork.isAvailable !== false;
+  // Product details for search engines (rich results with price and stock).
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: artwork.title,
+    description: (artwork.description || `${artwork.category} artwork by ${artwork.artistName}`).slice(0, 500),
+    image: [artwork.imageUrl, ...(artwork.additionalImages || [])].filter(Boolean),
+    sku: artwork._id,
+    category: artwork.category,
+    brand: { '@type': 'Brand', name: artwork.artistName },
+    offers: {
+      '@type': 'Offer',
+      url: `${base}/product/${artwork._id}`,
+      priceCurrency: 'USD',
+      price: Number(artwork.price || 0).toFixed(2),
+      availability: available ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut',
+      itemCondition: 'https://schema.org/NewCondition',
+    },
+  };
   const artistHref = `/discover?artist=${encodeURIComponent(artwork.artistName)}`;
   const categoryHref = `/discover?category=${encodeURIComponent(artwork.category)}`;
 
   return (
     <div className="flex min-h-screen flex-col bg-paper font-sans text-ink">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <Navbar />
 
       <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
@@ -124,6 +155,18 @@ export default async function ProductDetails({ params }: ProductPageProps) {
             </div>
 
             <PurchasePanel artwork={artwork} />
+
+            <ul className="mt-6 grid grid-cols-2 gap-px overflow-hidden border border-line bg-line">
+              {TRUST.map(({ icon: Icon, title, text }) => (
+                <li key={title} className="flex gap-3 bg-paper p-3.5">
+                  <Icon className="mt-0.5 h-4 w-4 shrink-0 text-brass" strokeWidth={1.5} aria-hidden />
+                  <span>
+                    <span className="block text-[13px] font-medium text-ink">{title}</span>
+                    <span className="block text-[11px] leading-snug text-stone">{text}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
 
             <div className="mt-2 divide-y divide-line border-b border-line">
               <Detail title="About the artwork" defaultOpen>
@@ -200,6 +243,10 @@ export default async function ProductDetails({ params }: ProductPageProps) {
           hrefLabel="All works"
         />
       )}
+
+      <RecentlyViewed
+        current={{ id: artwork._id, title: artwork.title, artistName: artwork.artistName, imageUrl: artwork.imageUrl, price: artwork.price }}
+      />
 
       <Footer />
     </div>

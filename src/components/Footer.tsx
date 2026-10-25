@@ -38,7 +38,30 @@ export async function Footer() {
         ))}
       </div>
 
-      <div className="mx-auto mt-14 flex max-w-[1400px] flex-col items-center justify-between gap-4 border-t border-line-strong pt-6 text-xs text-stone md:flex-row">
+      {/* Service promises and accepted payment methods */}
+      <div className="mx-auto mt-14 grid max-w-[1400px] grid-cols-2 gap-px overflow-hidden border border-line bg-line md:grid-cols-4">
+        {[
+          ['Certified originals', 'Certificate of authenticity with every piece'],
+          ['Insured delivery', 'Packed for fine art and tracked to your door'],
+          ['14-day returns', 'Start a return from your orders page'],
+          ['Secure checkout', 'Encrypted payments through Razorpay'],
+        ].map(([title, text]) => (
+          <div key={title} className="bg-parchment px-5 py-4">
+            <p className="text-sm font-medium text-ink">{title}</p>
+            <p className="mt-0.5 text-xs leading-snug text-stone">{text}</p>
+          </div>
+        ))}
+      </div>
+      <div className="mx-auto mt-6 flex max-w-[1400px] flex-wrap items-center gap-2 text-[11px] text-graphite">
+        <span className="eyebrow mr-2 text-[10px] text-stone">We accept</span>
+        {['Visa', 'Mastercard', 'RuPay', 'UPI', 'Net banking', 'Wallets'].map((method) => (
+          <span key={method} className="border border-line-strong bg-paper px-2.5 py-1">
+            {method}
+          </span>
+        ))}
+      </div>
+
+      <div className="mx-auto mt-8 flex max-w-[1400px] flex-col items-center justify-between gap-4 border-t border-line-strong pt-6 text-xs text-stone md:flex-row">
         <p>
           © {new Date().getFullYear()} {footer?.copyright}
         </p>

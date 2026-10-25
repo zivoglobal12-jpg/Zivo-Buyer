@@ -90,12 +90,16 @@ export function LoginForm() {
             }}
             disabled={loading}
           />
-          <p className="mt-2.5 text-xs leading-relaxed text-stone">
-            Trouble getting in?{' '}
-            <Link href="/contact" className="rule-link text-graphite hover:text-ink">
-              Write to a curator
-            </Link>{' '}
-            and we will sort it out.
+          <p className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs leading-relaxed text-stone">
+            <Link href="/forgot-password" className="rule-link text-ink">
+              Forgot password?
+            </Link>
+            <span>
+              Still stuck?{' '}
+              <Link href="/contact" className="rule-link text-graphite hover:text-ink">
+                Write to a curator
+              </Link>
+            </span>
           </p>
         </div>
 
