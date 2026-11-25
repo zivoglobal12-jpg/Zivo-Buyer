@@ -6,11 +6,18 @@ export async function POST(request: Request) {
     email?: string;
     password?: string;
     phone?: string;
+    code?: string;
   } | null;
 
   if (!body?.name || !body?.email || !body?.password) {
     return Response.json(
       { success: false, message: 'Name, email and password are required' },
+      { status: 400 }
+    );
+  }
+  if (!body.code) {
+    return Response.json(
+      { success: false, message: 'Enter the 6-digit code we emailed you' },
       { status: 400 }
     );
   }
@@ -20,6 +27,7 @@ export async function POST(request: Request) {
     email: body.email,
     password: body.password,
     phone: body.phone,
+    code: body.code,
   });
 
   if (!result.ok) {

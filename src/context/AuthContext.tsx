@@ -24,7 +24,7 @@ interface AuthContextValue {
   /** Applies a partial update locally so badges change without a round trip. */
   patchBuyer: (partial: Partial<BuyerProfile>) => void;
   login: (email: string, password: string) => Promise<AuthResult>;
-  signup: (input: { name: string; email: string; password: string; phone?: string }) => Promise<AuthResult>;
+  signup: (input: { name: string; email: string; password: string; phone?: string; code: string }) => Promise<AuthResult>;
   logout: () => Promise<AuthResult>;
   refreshBuyer: () => Promise<void>;
 }
