@@ -64,7 +64,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     title: `${artwork.title} by ${artwork.artistName}`,
     description: description.slice(0, 200),
     openGraph: {
-      title: `${artwork.title} — Kalivo`,
+      title: `${artwork.title} — HandiMade`,
       description: description.slice(0, 200),
       type: 'website',
       images: artwork.imageUrl ? [{ url: artwork.imageUrl, alt: artwork.title }] : undefined,

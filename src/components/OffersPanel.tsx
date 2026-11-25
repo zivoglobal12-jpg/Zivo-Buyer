@@ -148,7 +148,7 @@ export function OffersPanel() {
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex animate-fade items-end justify-center bg-noir/55 backdrop-blur-[2px] sm:items-center"
+      className="fixed inset-0 z-[80] flex animate-fade items-end justify-center bg-noir/55 backdrop-blur-[2px] sm:items-center"
       onClick={() => setOpen(false)}
     >
       <div
@@ -167,14 +167,14 @@ export function OffersPanel() {
           >
             <X className="h-4 w-4" />
           </button>
-          <p className="eyebrow text-[10px] text-brass-light">Kalivo offers</p>
+          <p className="eyebrow text-[10px] text-brass-light">HandiMade offers</p>
           <h2 id="offers-title" className="mt-2 font-serif text-[26px] leading-tight">
             Save on your next original
           </h2>
           <p className="mt-2 text-[13px] text-paper/70">Apply a code in your cart. One code per order.</p>
         </div>
 
-        <ul className="flex max-h-[60vh] flex-col gap-4 overflow-y-auto px-5 py-6">
+        <ul className="flex max-h-[60vh] flex-col gap-4 overflow-y-auto px-5 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
           {coupons.length === 0 && <li className="text-sm text-stone">No offers are running right now.</li>}
           {coupons.map((coupon) => (
             <li key={coupon.code} className="relative flex overflow-hidden rounded-xl border border-line bg-parchment">

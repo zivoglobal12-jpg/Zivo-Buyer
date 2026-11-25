@@ -5,7 +5,7 @@ import { SignupForm } from '@/components/auth/SignupForm';
 
 export const metadata: Metadata = {
   title: 'Create an account',
-  description: 'Save work, place offers and track deliveries with a Kalivo account.',
+  description: 'Save work, place offers and track deliveries with a HandiMade account.',
 };
 
 export default function SignupPage() {

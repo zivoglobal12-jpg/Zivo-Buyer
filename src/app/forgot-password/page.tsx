@@ -4,7 +4,7 @@ import { ForgotPasswordForm } from '@/components/auth/ForgotPasswordForm';
 
 export const metadata: Metadata = {
   title: 'Reset your password',
-  description: 'Get a code by email and choose a new password for your Kalivo account.',
+  description: 'Get a code by email and choose a new password for your HandiMade account.',
   robots: { index: false },
 };
 

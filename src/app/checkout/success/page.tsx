@@ -35,7 +35,7 @@ export default async function CheckoutSuccessPage({ searchParams }: SuccessPageP
             <h1 className="font-serif text-[26px] leading-tight text-ink">We could not open this order</h1>
             <p className="mt-3 text-sm leading-relaxed text-graphite">
               The link on this page points at an order that is not on your account. If you just paid, your purchase is safe
-              — open your orders to see it, and contact Kalivo with the order number if it is missing.
+              — open your orders to see it, and contact HandiMade with the order number if it is missing.
             </p>
             <Link
               href="/profile/orders"
@@ -75,7 +75,7 @@ export default async function CheckoutSuccessPage({ searchParams }: SuccessPageP
                     Razorpay told us the payment went through, but order{' '}
                     <span className="text-ink">{order.orderNumber}</span> still shows as{' '}
                     <span className="text-ink">{order.status.replace(/_/g, ' ')}</span>. The confirmation reaches us within a
-                    minute; if it has not appeared by then, contact Kalivo with that order number.
+                    minute; if it has not appeared by then, contact HandiMade with that order number.
                   </>
                 )}
               </p>

@@ -168,7 +168,7 @@ export default async function Home() {
               <SectionHeading
                 eyebrow={home.howItWorks.eyebrow}
                 title={home.howItWorks.title}
-                action={{ href: '/about', label: 'About Kalivo Art' }}
+                action={{ href: '/about', label: 'About HandiMade' }}
               />
             </Reveal>
             <ol className="mt-12 grid grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-0">

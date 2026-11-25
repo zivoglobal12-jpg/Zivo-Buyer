@@ -142,7 +142,7 @@ export function AddressForm({ initial, submitLabel, onSubmit, onCancel }: Addres
             type="tel"
             inputMode="tel"
             autoComplete="tel"
-            placeholder="+91 98765 43210"
+            placeholder="+1 (555) 123-4567"
             pattern="[0-9+\-\s\(\)]{6,20}"
             title="Digits, spaces and + - ( ) only"
             required

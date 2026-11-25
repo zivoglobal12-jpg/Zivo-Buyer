@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
+import { BrandLogo } from './BrandLogo';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -25,7 +26,7 @@ const HELP_LINKS = [
   { href: '/faq', label: 'Buyer FAQ' },
   { href: '/returns', label: 'Returns & refunds' },
   { href: '/contact', label: 'Contact a curator' },
-  { href: '/about', label: 'About Kalivo' },
+  { href: '/about', label: 'About HandiMade' },
   { href: '/editorial', label: 'Journal' },
   { href: '/terms', label: 'Terms of service' },
   { href: '/privacy', label: 'Privacy policy' },
@@ -67,8 +68,8 @@ export function MobileMenu({ navLinks, categories }: MobileMenuProps) {
       {open && typeof document !== 'undefined' && createPortal(
         <div className="fixed inset-0 z-[70] flex flex-col bg-paper md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="flex h-[64px] items-center justify-between border-b border-line px-4 pt-[env(safe-area-inset-top)]">
-            <Link href="/" className="font-serif text-[24px] tracking-[-0.01em] text-ink" onClick={() => setOpen(false)}>
-              Kalivo<span className="text-brass">.</span>
+            <Link href="/" aria-label="HandiMade home" onClick={() => setOpen(false)}>
+              <BrandLogo height={46} />
             </Link>
             <button type="button" onClick={() => setOpen(false)} className="flex h-10 w-10 items-center justify-center" aria-label="Close menu">
               <X className="h-5 w-5" strokeWidth={1.5} />

@@ -1,15 +1,18 @@
 import type { MetadataRoute } from 'next';
 
-/** Lets phones add Kalivo to the home screen like an app. */
+/** Lets phones add HandiMade to the home screen like an app. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Kalivo — Fine Art Gallery',
-    short_name: 'Kalivo',
+    name: 'HandiMade — Fine Art Gallery',
+    short_name: 'HandiMade',
     description: 'Original art from reviewed artists, delivered and certified.',
     start_url: '/',
     display: 'standalone',
     background_color: '#fbfaf8',
     theme_color: '#fbfaf8',
-    icons: [{ src: '/favicon.ico', sizes: 'any', type: 'image/x-icon' }],
+    icons: [
+      { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
   };
 }

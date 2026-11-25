@@ -164,7 +164,7 @@ export function CheckoutForm({ buyer, lines, amounts, offerId, couponCode }: Che
                       required
                       pattern="[0-9+\-\s\(\)]{6,20}"
                       title="Digits, spaces and + - ( ) only"
-                      placeholder="+91 98765 43210"
+                      placeholder="+1 (555) 123-4567"
                       value={phoneDraft}
                       onChange={(event) => setPhoneDraft(event.target.value)}
                       className="w-full border border-line-strong bg-paper px-3 py-2.5 text-sm text-ink outline-none focus:border-brass"

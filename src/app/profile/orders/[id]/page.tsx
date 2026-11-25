@@ -162,7 +162,7 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
           ['delivered', 'completed'].includes(order.status) && (
             <p className="text-xs leading-relaxed text-stone">
               The 14-day return window on this order has closed, so a return can no longer be raised automatically. Contact
-              Kalivo if the piece needs to be discussed.
+              HandiMade if the piece needs to be discussed.
             </p>
           )
         )}

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { BrandLogo } from './BrandLogo';
 import { Heart, Search, ShoppingBag } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
@@ -59,14 +60,8 @@ export function Navbar() {
       >
         <div className="flex items-center gap-1">
         <MobileMenu navLinks={navLinks} categories={categories} />
-        <Link href="/" className="shrink-0" aria-label="Kalivo Art home">
-          <span
-            className={`font-serif tracking-[-0.01em] text-ink transition-all duration-300 ${
-              scrolled ? 'text-[22px]' : 'text-[26px]'
-            }`}
-          >
-            Kalivo<span className="text-brass">.</span>
-          </span>
+        <Link href="/" className="shrink-0" aria-label="HandiMade home">
+          <BrandLogo height={scrolled ? 44 : 56} priority className="transition-all duration-300" />
         </Link>
         </div>
 

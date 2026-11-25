@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { BrandLogo } from '../BrandLogo';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { CheckCircle2, MailCheck } from 'lucide-react';
@@ -62,8 +63,8 @@ export function ForgotPasswordForm() {
 
   return (
     <>
-      <Link href="/" aria-label="Kalivo Art home" className="font-serif text-[26px] tracking-[-0.01em] text-ink">
-        Kalivo<span className="text-brass">.</span>
+      <Link href="/" aria-label="HandiMade home">
+        <BrandLogo height={52} />
       </Link>
 
       {step === 'done' ? (
@@ -80,7 +81,7 @@ export function ForgotPasswordForm() {
           <h1 className="mt-10 font-serif text-[34px] leading-tight text-ink">{step === 'email' ? 'Forgot your password?' : 'Choose a new password'}</h1>
           <p className="mt-3 text-sm leading-relaxed text-graphite">
             {step === 'email' ? (
-              'Enter the email you use for Kalivo. We will send a 6-digit code to reset your password.'
+              'Enter the email you use for HandiMade. We will send a 6-digit code to reset your password.'
             ) : (
               <>
                 We sent a code to <span className="font-medium text-ink">{email.trim()}</span>. It is valid for 10 minutes.

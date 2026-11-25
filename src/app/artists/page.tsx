@@ -9,7 +9,7 @@ import { formatPrice, titleCase } from '@/lib/format';
 
 export const metadata: Metadata = {
   title: 'Featured Artists',
-  description: 'Every artist currently represented in the Kalivo collection, with the works on sale today.',
+  description: 'Every artist currently represented in the HandiMade collection, with the works on sale today.',
 };
 
 export default async function ArtistsPage() {

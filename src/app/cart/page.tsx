@@ -197,7 +197,7 @@ function EmptyCart() {
     <div className="mx-auto max-w-xl border border-line bg-parchment px-8 py-14 text-center">
       <h2 className="font-serif text-[24px] text-ink">Your selection is empty</h2>
       <p className="mt-3 text-sm leading-relaxed text-graphite">
-        Kalivo sells original, one-of-a-kind works. When you find something, add it here and it will wait for you to start
+        HandiMade sells original, one-of-a-kind works. When you find something, add it here and it will wait for you to start
         checkout.
       </p>
       <Link

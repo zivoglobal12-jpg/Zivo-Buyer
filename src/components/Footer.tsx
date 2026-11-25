@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BrandLogo } from './BrandLogo';
 import { NewsletterForm } from './NewsletterForm';
 import { getStorefront } from '@/lib/storefront';
 
@@ -10,10 +11,8 @@ export async function Footer() {
     <footer className="w-full border-t border-line bg-parchment px-4 pb-8 pt-16 sm:px-6 lg:px-8">
       <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-12 md:grid-cols-5">
         <div className="col-span-1 flex flex-col items-start md:col-span-2">
-          <Link href="/" aria-label="Kalivo Art home">
-            <span className="font-serif text-[28px] tracking-[-0.01em] text-ink">
-              Kalivo<span className="text-brass">.</span>
-            </span>
+          <Link href="/" aria-label="HandiMade home">
+            <BrandLogo height={72} />
           </Link>
           {footer?.tagline && <p className="mt-5 max-w-sm text-sm leading-relaxed text-graphite">{footer.tagline}</p>}
           <div className="mt-7 w-full max-w-sm">

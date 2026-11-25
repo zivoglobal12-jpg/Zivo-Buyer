@@ -95,7 +95,7 @@ export async function openRazorpayCheckout(init: RazorpayInit, handlers: Razorpa
     order_id: init.gatewayOrderId,
     amount: init.amountMinor,
     currency: init.currency,
-    name: 'Kalivo',
+    name: 'HandiMade',
     description: `Order ${init.orderNumber}`,
     notes: { orderNumber: init.orderNumber },
     prefill: { name: init.name, email: init.email, contact: init.contact },

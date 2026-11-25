@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { BrandLogo } from '../BrandLogo';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
@@ -42,12 +43,12 @@ export function LoginForm() {
 
   return (
     <>
-      <Link href="/" aria-label="Kalivo Art home" className="font-serif text-[26px] tracking-[-0.01em] text-ink">
-        Kalivo<span className="text-brass">.</span>
+      <Link href="/" aria-label="HandiMade home">
+        <BrandLogo height={52} />
       </Link>
       <h1 className="mt-8 font-serif text-[30px] leading-tight text-ink">Sign in</h1>
       <p className="mt-3 text-sm leading-relaxed text-graphite">
-        New to Kalivo?{' '}
+        New to HandiMade?{' '}
         <Link href="/signup" className="rule-link text-ink">
           Create an account
         </Link>

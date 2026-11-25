@@ -7,7 +7,7 @@ import { getStorefront } from '@/lib/storefront';
 
 export const metadata: Metadata = {
   title: 'Contact',
-  description: 'Ask about a work on the wall, an offer, a commission, or listing your own practice on Kalivo.',
+  description: 'Ask about a work on the wall, an offer, a commission, or listing your own practice on HandiMade.',
 };
 
 

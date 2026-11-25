@@ -67,7 +67,7 @@ function Thread({ offer }: { offer: ArtworkOffer }) {
         ) : null}
         {offer.history.map((entry, index) => (
           <li key={`${entry.at}-${index}`} className="text-sm leading-relaxed text-graphite">
-            <Speaker>{entry.from === 'buyer' ? 'You' : entry.from === 'admin' ? 'Kalivo' : 'System'}</Speaker>
+            <Speaker>{entry.from === 'buyer' ? 'You' : entry.from === 'admin' ? 'HandiMade' : 'System'}</Speaker>
             {entry.message}
             {entry.amountUsd ? ` · ${formatPrice(entry.amountUsd)}` : ''}
             <span className="ml-2 text-[10px] uppercase tracking-[0.18em] text-mist">{formatDate(entry.at)}</span>
@@ -122,7 +122,7 @@ function OfferCard({ offer }: { offer: ArtworkOffer }) {
 
           {offer.adminNote && (
             <p className="mt-4 border-l-2 border-brass pl-3 text-sm leading-relaxed text-graphite">
-              <span className="eyebrow block text-[9px] text-brass-dark">Note from Kalivo</span>
+              <span className="eyebrow block text-[9px] text-brass-dark">Note from HandiMade</span>
               {offer.adminNote}
             </p>
           )}

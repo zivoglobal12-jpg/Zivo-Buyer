@@ -5,7 +5,7 @@ import { LoginForm } from '@/components/auth/LoginForm';
 
 export const metadata: Metadata = {
   title: 'Sign in',
-  description: 'Sign in to your Kalivo account to follow offers, orders and saved work.',
+  description: 'Sign in to your HandiMade account to follow offers, orders and saved work.',
 };
 
 export default function LoginPage() {

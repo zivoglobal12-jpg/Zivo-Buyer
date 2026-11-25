@@ -17,7 +17,7 @@ import { ARTWORK_MASONRY } from '@/lib/ui';
 
 export const metadata: Metadata = {
   title: 'The Collection',
-  description: 'Filter and sort the full Kalivo collection by category, medium, year and price.',
+  description: 'Filter and sort the full HandiMade collection by category, medium, year and price.',
 };
 
 interface DiscoverPageProps {

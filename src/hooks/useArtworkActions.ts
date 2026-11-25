@@ -94,7 +94,7 @@ export function useArtworkActions() {
     const url = `${window.location.origin}/product/${artworkId}`;
     if (navigator.share) {
       try {
-        await navigator.share({ title: `${title} — Kalivo`, url });
+        await navigator.share({ title: `${title} — HandiMade`, url });
         return;
       } catch (error) {
         // Closing the native sheet is the user's choice, not a failure.

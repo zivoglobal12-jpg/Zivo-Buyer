@@ -16,7 +16,7 @@ export default function ErrorPage({
 
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-6 text-center">
-      <p className="eyebrow text-brass">Kalivo</p>
+      <p className="eyebrow text-brass">HandiMade</p>
       <h1 className="mt-5 font-serif text-[30px] leading-tight text-ink">This page could not be loaded</h1>
       <p className="mt-4 text-sm leading-relaxed text-graphite">
         {error.message || 'Something went wrong while talking to the gallery service.'}

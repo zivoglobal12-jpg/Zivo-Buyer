@@ -8,7 +8,7 @@ import { DEFAULT_QUERY } from '@/lib/catalog-query';
 
 export const metadata: Metadata = {
   title: 'Private Sales',
-  description: 'The highest-value originals currently available in the Kalivo collection.',
+  description: 'The highest-value originals currently available in the HandiMade collection.',
 };
 
 export default async function AuctionsPage() {

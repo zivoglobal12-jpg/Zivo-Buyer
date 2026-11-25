@@ -10,7 +10,7 @@ import { ARTWORK_MASONRY } from '@/lib/ui';
 
 export const metadata: Metadata = {
   title: 'Search',
-  description: 'Search Kalivo artworks by title, artist, category, medium or description.',
+  description: 'Search HandiMade artworks by title, artist, category, medium or description.',
 };
 
 interface SearchPageProps {

@@ -66,7 +66,7 @@ export function PayButton({ start, label, busyLabel = 'Opening secure payment…
       verified.current = false;
       setError(
         `The payment was accepted but your order could not be confirmed just now (${describeClientError(cause)}). ` +
-          `Check order ${current.orderNumber} in a minute; if it still shows as unpaid, contact Kalivo with that number.`
+          `Check order ${current.orderNumber} in a minute; if it still shows as unpaid, contact HandiMade with that number.`
       );
     }
   };

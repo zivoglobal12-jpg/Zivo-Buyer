@@ -87,7 +87,7 @@ export function CouponForm({ applied, error }: { applied?: { code: string; label
           id="coupon"
           value={code}
           onChange={(event) => setCode(event.target.value)}
-          placeholder="e.g. KALIVO10"
+          placeholder="e.g. HANDIMADE10"
           autoComplete="off"
           className={`${FIELD} uppercase`}
         />

@@ -24,7 +24,7 @@ export default async function EditorialPage() {
       <main className="flex-1 pt-10 sm:pt-14">
         <div className="mx-auto max-w-[1400px] px-4 pb-24 sm:px-6 lg:px-8">
           <header className="border-b border-line pb-10">
-            <p className="eyebrow text-brass">The Kalivo Journal</p>
+            <p className="eyebrow text-brass">The HandiMade Journal</p>
             <h1 className="mt-4 max-w-3xl font-serif text-[36px] leading-[1.08] tracking-[-0.015em] text-ink sm:text-[52px]">
               How buying an original actually works
             </h1>

@@ -31,23 +31,23 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   metadataBase: new URL(getAppUrl()),
   title: {
-    default: "Kalivo | Fine Art Gallery",
-    template: "%s | Kalivo",
+    default: "HandiMade | Fine Art Gallery",
+    template: "%s | HandiMade",
   },
   description:
     "Buy original paintings, drawings, ceramics and sculpture from reviewed artists. Every piece is certified, insured and delivered to your door, with 14-day returns.",
-  applicationName: "Kalivo",
-  keywords: ["original art", "buy paintings online", "Indian art", "contemporary art", "art gallery", "artwork for sale", "Kalivo"],
+  applicationName: "HandiMade",
+  keywords: ["original art", "buy paintings online", "Indian art", "contemporary art", "art gallery", "artwork for sale", "HandiMade"],
   openGraph: {
     type: "website",
-    siteName: "Kalivo",
-    title: "Kalivo | Fine Art Gallery",
+    siteName: "HandiMade",
+    title: "HandiMade | Fine Art Gallery",
     description: "Original art from reviewed artists — certified, insured and delivered.",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kalivo | Fine Art Gallery",
+    title: "HandiMade | Fine Art Gallery",
     description: "Original art from reviewed artists — certified, insured and delivered.",
   },
   robots: { index: true, follow: true },

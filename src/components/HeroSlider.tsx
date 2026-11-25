@@ -32,7 +32,7 @@ function buildSlides(promotions: Promotion[], featured?: Artwork | null): Slide[
   if (promotions.length > 0) {
     return promotions.map((promotion) => ({
       key: promotion._id,
-      eyebrow: 'Kalivo Art',
+      eyebrow: 'HandiMade',
       title: promotion.title,
       description: promotion.description,
       href: promotion.link || '/discover',
@@ -90,7 +90,7 @@ export function HeroSlider({ promotions, featured }: HeroSliderProps) {
       <section className="relative overflow-hidden border-b border-line bg-parchment">
         <div className="mx-auto flex max-w-[1400px] flex-col gap-10 px-4 py-20 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8 lg:py-28">
           <div className="max-w-2xl">
-            <p className="eyebrow mb-5 text-brass">Kalivo Art</p>
+            <p className="eyebrow mb-5 text-brass">HandiMade</p>
             <h1 className="font-serif text-[38px] leading-[1.08] tracking-[-0.02em] text-ink sm:text-[56px]">
               Live with what
               <br />
@@ -125,7 +125,7 @@ export function HeroSlider({ promotions, featured }: HeroSliderProps) {
     <section
       className="relative h-[78vh] min-h-[520px] w-full overflow-hidden bg-noir group"
       aria-roledescription="carousel"
-      aria-label="Featured on Kalivo Art"
+      aria-label="Featured on HandiMade"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}

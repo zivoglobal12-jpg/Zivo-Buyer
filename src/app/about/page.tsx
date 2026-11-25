@@ -10,8 +10,8 @@ import { DEFAULT_QUERY } from '@/lib/catalog-query';
 import { getArtists, getCatalogArtworks } from '@/lib/catalog';
 
 export const metadata: Metadata = {
-  title: 'About Kalivo',
-  description: 'How Kalivo reviews, prices and ships original artwork from independent artists.',
+  title: 'About HandiMade',
+  description: 'How HandiMade reviews, prices and ships original artwork from independent artists.',
 };
 
 export default async function AboutPage() {

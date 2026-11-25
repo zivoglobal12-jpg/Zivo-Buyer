@@ -18,7 +18,7 @@ export function readCookieConsent(): Choice | null {
 }
 
 /**
- * Cookie notice. Kalivo only needs essential cookies (sign-in, cart); the
+ * Cookie notice. HandiMade only needs essential cookies (sign-in, cart); the
  * choice is remembered on this device. Sits above the phone tab bar.
  */
 export function CookieConsent() {
